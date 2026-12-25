@@ -10,6 +10,8 @@ interface ClassificationResult {
 
 const EXTENSION_LANGUAGE_MAP: Record<string, string> = {
   ".ts": "TypeScript",
+  ".mts": "TypeScript",
+  ".cts": "TypeScript",
   ".tsx": "TypeScript React",
   ".js": "JavaScript",
   ".jsx": "JavaScript React",
@@ -27,6 +29,13 @@ const EXTENSION_LANGUAGE_MAP: Record<string, string> = {
   ".py": "Python",
   ".rb": "Ruby",
   ".java": "Java",
+  ".scala": "Scala",
+  ".lua": "Lua",
+  ".r": "R",
+  ".ex": "Elixir",
+  ".exs": "Elixir",
+  ".zig": "Zig",
+  ".tf": "Terraform",
   ".go": "Go",
   ".rs": "Rust",
   ".swift": "Swift",
@@ -35,7 +44,11 @@ const EXTENSION_LANGUAGE_MAP: Record<string, string> = {
   ".php": "PHP",
   ".c": "C",
   ".cpp": "C++",
+  ".cc": "C++",
+  ".cxx": "C++",
   ".h": "C/C++ Header",
+  ".hpp": "C/C++ Header",
+  ".m": "Objective-C",
   ".cs": "C#",
   ".vue": "Vue",
   ".svelte": "Svelte",
@@ -171,6 +184,9 @@ export function detectSecretRisk(filePath: string, contentPreview: string): Risk
 }
 
 function guessLanguage(fileName: string): string | undefined {
+  if (fileName === "Gemfile" || fileName === "Rakefile") return "Ruby";
+  if (fileName === "Jenkinsfile") return "Groovy";
+  if (fileName === "CMakeLists.txt") return "CMake";
   if (fileName === "Dockerfile") return "Dockerfile";
   if (fileName === "Makefile") return "Makefile";
   if (fileName.endsWith("Dockerfile")) return "Dockerfile";
