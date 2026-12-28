@@ -73,10 +73,20 @@ const LOCKFILE_NAMES = new Set([
 ]);
 
 const SECRET_FILE_PATTERNS = [
-  ".env", ".env.local", ".env.production",
-  "*.pem", "*.key", "*.p12", "*.pfx", "id_rsa", "id_ed25519",
+  "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore",
+  "id_rsa", "id_ed25519",
   "service-account.json", "credentials.json",
-  ".netrc", ".npmrc",
+  ".netrc", ".npmrc", ".git-credentials", ".pypirc",
+];
+
+const ENV_TEMPLATE_NAMES = new Set([
+  ".env.example",
+  ".env.sample",
+  ".env.template",
+]);
+
+const SECRET_RELATIVE_PATH_SUFFIXES = [
+  "/.aws/credentials",
 ];
 
 const SECRET_CONTENT_PATTERNS: RegExp[] = [
@@ -97,7 +107,16 @@ function matchesGlob(fileName: string, pattern: string): boolean {
 }
 
 function isSecretFile(relativePath: string): boolean {
-  const name = path.basename(relativePath);
+  const normalized = relativePath.replace(/\\/g, "/");
+  const name = path.basename(normalized);
+  if ((name === ".env" || name.startsWith(".env.")) && !ENV_TEMPLATE_NAMES.has(name)) {
+    return true;
+  }
+  for (const suffix of SECRET_RELATIVE_PATH_SUFFIXES) {
+    if (normalized === suffix.slice(1) || normalized.endsWith(suffix)) {
+      return true;
+    }
+  }
   for (const p of SECRET_FILE_PATTERNS) {
     if (matchesGlob(name, p)) return true;
   }

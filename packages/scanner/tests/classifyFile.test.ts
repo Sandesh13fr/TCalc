@@ -18,6 +18,57 @@ describe("classifyFile", () => {
     expect(result.riskFlags).toContain("secret");
   });
 
+  it("should flag .env variants with secret risk", () => {
+    for (const file of [
+      ".env.development",
+      ".env.staging",
+      ".env.test",
+      ".env.production",
+      ".env.production.local",
+      "apps/web/.env.staging",
+    ]) {
+      expect(classifyFile(file, 50).riskFlags, file).toContain("secret");
+    }
+  });
+
+  it("should not flag .env template files with secret risk", () => {
+    for (const file of [
+      ".env.example",
+      ".env.sample",
+      ".env.template",
+      "apps/web/.env.example",
+      "apps/web/.env.sample",
+      "apps/web/.env.template",
+      ".envrc",
+    ]) {
+      expect(classifyFile(file, 50).riskFlags, file).not.toContain("secret");
+    }
+  });
+
+  it("should flag common credential files with secret risk", () => {
+    for (const file of [
+      ".git-credentials",
+      ".pypirc",
+      "release.jks",
+      "android/app/debug.keystore",
+      ".aws/credentials",
+      "home/user/.aws/credentials",
+      ".aws\\credentials",
+    ]) {
+      expect(classifyFile(file, 100).riskFlags, file).toContain("secret");
+    }
+  });
+
+  it("should not flag unrelated credential-like paths", () => {
+    for (const file of [
+      "docs/credentials.md",
+      "aws/credentials",
+      "src/keystore.ts",
+    ]) {
+      expect(classifyFile(file, 100).riskFlags, file).not.toContain("secret");
+    }
+  });
+
   it("should mark binary extensions as isBinary", () => {
     const result = classifyFile("image.png", 1000);
     expect(result.isBinary).toBe(true);
