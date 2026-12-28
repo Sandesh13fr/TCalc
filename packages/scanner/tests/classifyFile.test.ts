@@ -8,6 +8,28 @@ describe("classifyFile", () => {
     expect(result.isBinary).toBe(false);
   });
 
+  it.each([
+    ["src/index.mts", "TypeScript"],
+    ["src/index.cts", "TypeScript"],
+    ["src/widget.hpp", "C/C++ Header"],
+    ["src/widget.cc", "C++"],
+    ["src/widget.cxx", "C++"],
+    ["src/Main.scala", "Scala"],
+    ["scripts/tool.lua", "Lua"],
+    ["analysis/report.r", "R"],
+    ["lib/app.ex", "Elixir"],
+    ["lib/app.exs", "Elixir"],
+    ["src/main.zig", "Zig"],
+    ["infra/main.tf", "Terraform"],
+    ["src/main.m", "Objective-C"],
+    ["Gemfile", "Ruby"],
+    ["Rakefile", "Ruby"],
+    ["Jenkinsfile", "Groovy"],
+    ["CMakeLists.txt", "CMake"],
+  ])("should classify %s as %s", (fileName, expectedLanguage) => {
+    expect(classifyFile(fileName, 100).language).toBe(expectedLanguage);
+  });
+
   it("should flag .env files with secret risk", () => {
     const result = classifyFile(".env", 50);
     expect(result.riskFlags).toContain("secret");
