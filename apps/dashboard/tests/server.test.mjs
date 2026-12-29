@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { request } from "node:http";
 import path from "node:path";
@@ -157,6 +157,40 @@ test("allows unauthenticated reads only when public read is opted into", async (
     assert.equal((await fetch(url, { method: "POST", body: JSON.stringify(report()) })).status, 401);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("isolates malformed and incompatible saved reports after authentication", async () => {
+  const dataDir = await mkdtemp(path.join(tmpdir(), "tcalc-dashboard-"));
+  const warnings = [];
+  const server = createDashboardServer({
+    dataDir, token: "secret", publicRead: false,
+    warn: message => warnings.push(message),
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const url = "http://127.0.0.1:" + server.address().port + "/api/reports";
+  const list = async () => {
+    const response = await fetch(url, { headers: { authorization: "Bearer secret" } });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  try {
+    await writeFile(path.join(dataDir, "broken.json"), "{private-data");
+    await writeFile(path.join(dataDir, "old.json"), JSON.stringify({ ...report(), schemaVersion: "0" }));
+    await writeFile(path.join(dataDir, "missing.json"), JSON.stringify({ schemaVersion: "1.0.0" }));
+    assert.equal((await fetch(url)).status, 401);
+    assert.equal(warnings.length, 0);
+    assert.deepEqual(await list(), []);
+    assert.equal(warnings.length, 3);
+    assert.doesNotMatch(warnings.join(" "), /private-data|broken|tcalc-dashboard-/);
+    for (const id of ["a", "b", "latest"]) {
+      const generatedAt = id === "latest" ? "2026-12-01" : "2026-10-01";
+      await writeFile(path.join(dataDir, id + ".json"), JSON.stringify({ ...report(id), generatedAt }));
+    }
+    assert.deepEqual((await list()).map(item => item.id), ["latest", "b", "a"]);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
     await rm(dataDir, { recursive: true, force: true });
   }
 });
