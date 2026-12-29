@@ -190,6 +190,10 @@ describe("createRepoMap", () => {
     const lines = formatRepoMapMarkdown(result).split("\n").filter(line => line.includes(".env.production"));
     expect(lines.some(line => line.includes("excluded from scan"))).toBe(true);
     expect(lines.join(" ")).not.toContain("tokens");
+    const trimmed = createRepoMap(scan, { tokenBudget: 1 });
+    expect(trimmed.riskyFiles).toEqual(result.riskyFiles);
+    expect(formatRepoMapMarkdown(trimmed)).toContain(".env.production");
+    expect(formatRepoMapMarkdown(trimmed)).not.toContain("No risk-flagged files detected.");
     expect(result.agentInstructions.some((line) => line.includes("1 potentially sensitive file(s)"))).toBe(true);
     expect(result.importantFiles.map((f) => f.relativePath)).not.toContain(".env.production");
   });

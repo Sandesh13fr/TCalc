@@ -17,7 +17,7 @@ import { SCAN_CACHE_VERSION } from "../src/scanCache.js";
 
 vi.mock("node:fs/promises", async (original) => {
   const fs = await original<typeof import("node:fs/promises")>();
-  return { ...fs, stat: vi.fn(fs.stat) };
+  return { ...fs, stat: vi.fn(fs.stat), readFile: vi.fn(fs.readFile) };
 });
 
 const cleanup: string[] = [];
@@ -45,6 +45,26 @@ describe("scanWorkspace traversal", () => {
       expect(scan.files.map(f => f.relativePath)).toEqual(["keep.ts"]);
       expect(scan.warnings.join(" ")).toContain("gone.ts");
       expect(Object.keys(JSON.parse(await readFile(cacheFile, "utf8")).files)).toEqual(["keep.ts"]);
+    });
+  });
+
+  it("skips a file lost after stat without counting or caching it", async () => {
+    const root = await tempDirectory("tcalc-read-lost-");
+    const cacheFile = path.join(root, "cache.json");
+    const gone = path.join(root, "gone.ts");
+    await writeFile(gone, "export const missing = true;");
+    const fs = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
+    await vi.mocked(readFile).withImplementation(async (file, options) => {
+      if (file === gone) throw Object.assign(new Error("missing"), { code: "ENOENT" });
+      return fs.readFile(file, options);
+    }, async () => {
+      const result = await scanWorkspace({ rootPath: root, cacheFile });
+      expect(result.warnings.join(" ")).toContain("gone.ts");
+      expect(result.files).toEqual([]);
+      expect(result.totalFiles).toBe(0);
+      expect(result.totalBytes).toBe(0);
+      expect(result.totalEstimatedTokens).toBe(0);
+      expect(JSON.parse(await readFile(cacheFile, "utf8")).files).toEqual({});
     });
   });
 

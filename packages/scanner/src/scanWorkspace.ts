@@ -262,6 +262,7 @@ async function scanSingleFile(
       } catch (error) {
         if (signal?.aborted) signal.throwIfAborted();
         warnings.push(`Failed to read ${relativePath}: ${errorMessage(error)}`);
+        if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return undefined;
         estimatedTokens = estimateTokensFromBytes(fileSize);
       }
     } else {
