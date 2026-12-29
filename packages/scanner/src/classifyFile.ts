@@ -106,7 +106,7 @@ const SECRET_CONTENT_PATTERNS: RegExp[] = [
   /(?:api[_-]?key|apikey)\s*[:=]\s*['"][A-Za-z0-9_\-/+=]{16,}['"]/i,
   /(?:access[_-]?token|accesstoken)\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]/i,
   /gh[ps]_[A-Za-z0-9]{36,}/,
-  /sk-(?:live|test|prod|dev)_[A-Za-z0-9]{20,}/,
+  /(?:sk|rk)[_-](?:live|test|prod|dev)_[A-Za-z0-9]{20,}/,
   /AIza[0-9A-Za-z\-_]{35}/,
   /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/,
   /(?:password|passwd|pwd)\s*[:=]\s*['"][^'"]{8,}['"]/i,
@@ -114,19 +114,20 @@ const SECRET_CONTENT_PATTERNS: RegExp[] = [
 ];
 
 function matchesGlob(fileName: string, pattern: string): boolean {
-  if (pattern.startsWith("*.") && fileName.endsWith(pattern.slice(1))) return true;
-  if (pattern === fileName) return true;
-  return false;
+  const name = fileName.toLowerCase();
+  const glob = pattern.toLowerCase();
+  if (glob.startsWith("*.") && name.endsWith(glob.slice(1))) return true;
+  return glob === name;
 }
 
 function isSecretFile(relativePath: string): boolean {
   const normalized = relativePath.replace(/\\/g, "/");
-  const name = path.basename(normalized);
+  const name = path.basename(normalized).toLowerCase();
   if ((name === ".env" || name.startsWith(".env.")) && !ENV_TEMPLATE_NAMES.has(name)) {
     return true;
   }
   for (const suffix of SECRET_RELATIVE_PATH_SUFFIXES) {
-    if (normalized === suffix.slice(1) || normalized.endsWith(suffix)) {
+    if (normalized.toLowerCase() === suffix.slice(1) || normalized.toLowerCase().endsWith(suffix)) {
       return true;
     }
   }

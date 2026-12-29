@@ -26,6 +26,7 @@ export function budgetRepoMap(repoMap: RepoMapResult, tokenBudget: number): Repo
     ...repoMap.entryPoints,
     ...repoMap.configFiles,
     ...repoMap.documentationFiles,
+    ...repoMap.riskyFiles.filter(file => file.excludedFromScan),
   ].map((file) => file.relativePath));
 
   const candidates = uniqueTrimCandidates(repoMap, highPriorityPaths);

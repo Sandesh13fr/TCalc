@@ -20,6 +20,11 @@ export interface RepoMapFile {
   estimatedTokens: number;
   reason: string;
   priority: number;
+  /**
+   * True when the scanner excluded this file from the scan, so it has no token estimate.
+   * Set on risk-sensitive files (for example secrets) that are listed by path and reason only.
+   */
+  excludedFromScan?: boolean;
 }
 
 export interface RepoMapFolder {

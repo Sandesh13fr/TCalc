@@ -46,12 +46,17 @@ export async function scanWorkspace(options: ScanOptions): Promise<WorkspaceScan
 
   const allFiles: WorkspaceFileInfo[] = [];
   const tokenizerKey = options.tokenizer ? `${options.tokenizer.provider}:${options.tokenizer.id}:${options.tokenizerModel ?? ""}` : "heuristic-v1";
-  const cache = await loadScanCache(options.cacheFile, tokenizerKey);
+  const rootRealPath = await realpath(rootPath);
+  const cache = await loadScanCache(
+    options.cacheFile,
+    tokenizerKey,
+    rootRealPath,
+  );
   const nextCache = new Map<string, ScanCacheEntry>();
   let cacheHits = 0;
   let cacheMisses = 0;
   const filePaths = await walkFiles(rootPath, rootPath, resolver, {
-    rootRealPath: await realpath(rootPath),
+    rootRealPath,
     visited: new Set(),
     skipRelativePaths: new Set(cacheExclude),
     warnings,
@@ -63,6 +68,7 @@ export async function scanWorkspace(options: ScanOptions): Promise<WorkspaceScan
     const chunk = filePaths.slice(i, i + CONCURRENCY_LIMIT);
     const results = await Promise.all(chunk.map(filePath => scanSingleFile(rootPath, filePath, resolver, warnings, cache, options)));
     for (const result of results) {
+      if (!result) continue;
       allFiles.push(result.info);
       nextCache.set(result.info.relativePath, result.cacheEntry);
       if (result.cacheHit) cacheHits++;
@@ -71,7 +77,12 @@ export async function scanWorkspace(options: ScanOptions): Promise<WorkspaceScan
   }
 
   try {
-    await saveScanCache(options.cacheFile, tokenizerKey, nextCache);
+    await saveScanCache(
+      options.cacheFile,
+      tokenizerKey,
+      rootRealPath,
+      nextCache,
+    );
   } catch (error) {
     warnings.push(`Failed to write scan cache: ${errorMessage(error)}`);
   }
@@ -200,7 +211,7 @@ async function scanSingleFile(
   warnings: string[],
   cache: Map<string, ScanCacheEntry>,
   options: ScanOptions,
-): Promise<ScannedFile> {
+): Promise<ScannedFile | undefined> {
   const signal = options.signal;
   signal?.throwIfAborted();
   let entryStat;
@@ -208,11 +219,11 @@ async function scanSingleFile(
     entryStat = await stat(filePath);
   } catch (error) {
     warnings.push(`Failed to stat ${path.relative(rootPath, filePath)}: ${errorMessage(error)}`);
-    entryStat = undefined;
+    return undefined;
   }
   const relativePath = path.relative(rootPath, filePath).replace(/\\/g, "/");
   const extension = path.extname(filePath).toLowerCase();
-  const fileSize = entryStat ? Number(entryStat.size) : 0;
+  const fileSize = Number(entryStat.size);
   const classification = classifyFile(relativePath, fileSize);
   const riskFlags = [...classification.riskFlags];
 
@@ -227,7 +238,7 @@ async function scanSingleFile(
   const cached = cache.get(relativePath);
   let cacheHit = false;
 
-  if (!excludedByIgnoreOrBinary && entryStat && fileSize > 0) {
+  if (!excludedByIgnoreOrBinary && fileSize > 0) {
     if (cached && cached.bytes === fileSize && cached.mtimeMs === entryStat.mtimeMs) {
       estimatedTokens = cached.estimatedTokens;
       for (const flag of cached.riskFlags) if (!riskFlags.includes(flag)) riskFlags.push(flag);
@@ -241,8 +252,6 @@ async function scanSingleFile(
           ? estimateProviderTokens(text, options.tokenizer, options.tokenizerModel, (value) => estimateFileTokens(value, relativePath)).tokens
           : estimateFileTokens(text, relativePath);
         contentPreview = text.slice(0, fileSizeConfig.maxContentPreviewBytes);
-        // Scan the full text for secrets: preview-only scans miss
-        // credentials past 4KB and would incorrectly mark the file included.
         const contentFlags = detectSecretRisk(relativePath, text);
         for (const flag of contentFlags) {
           if (!riskFlags.includes(flag)) riskFlags.push(flag);
@@ -253,6 +262,7 @@ async function scanSingleFile(
       } catch (error) {
         if (signal?.aborted) signal.throwIfAborted();
         warnings.push(`Failed to read ${relativePath}: ${errorMessage(error)}`);
+        if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return undefined;
         estimatedTokens = estimateTokensFromBytes(fileSize);
       }
     } else {
@@ -290,7 +300,7 @@ async function scanSingleFile(
     },
     cacheEntry: {
       bytes: fileSize,
-      mtimeMs: entryStat?.mtimeMs ?? 0,
+      mtimeMs: entryStat.mtimeMs,
       estimatedTokens,
       riskFlags,
     },
