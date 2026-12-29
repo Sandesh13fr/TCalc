@@ -8,6 +8,28 @@ describe("classifyFile", () => {
     expect(result.isBinary).toBe(false);
   });
 
+  it.each([
+    ["src/index.mts", "TypeScript"],
+    ["src/index.cts", "TypeScript"],
+    ["src/widget.hpp", "C/C++ Header"],
+    ["src/widget.cc", "C++"],
+    ["src/widget.cxx", "C++"],
+    ["src/Main.scala", "Scala"],
+    ["scripts/tool.lua", "Lua"],
+    ["analysis/report.r", "R"],
+    ["lib/app.ex", "Elixir"],
+    ["lib/app.exs", "Elixir"],
+    ["src/main.zig", "Zig"],
+    ["infra/main.tf", "Terraform"],
+    ["src/main.m", "Objective-C"],
+    ["Gemfile", "Ruby"],
+    ["Rakefile", "Ruby"],
+    ["Jenkinsfile", "Groovy"],
+    ["CMakeLists.txt", "CMake"],
+  ])("should classify %s as %s", (fileName, expectedLanguage) => {
+    expect(classifyFile(fileName, 100).language).toBe(expectedLanguage);
+  });
+
   it("should flag .env files with secret risk", () => {
     const result = classifyFile(".env", 50);
     expect(result.riskFlags).toContain("secret");
@@ -16,6 +38,57 @@ describe("classifyFile", () => {
   it("should flag .env.local with secret risk", () => {
     const result = classifyFile(".env.local", 50);
     expect(result.riskFlags).toContain("secret");
+  });
+
+  it("should flag .env variants with secret risk", () => {
+    for (const file of [
+      ".env.development",
+      ".env.staging",
+      ".env.test",
+      ".env.production",
+      ".env.production.local",
+      "apps/web/.env.staging",
+    ]) {
+      expect(classifyFile(file, 50).riskFlags, file).toContain("secret");
+    }
+  });
+
+  it("should not flag .env template files with secret risk", () => {
+    for (const file of [
+      ".env.example",
+      ".env.sample",
+      ".env.template",
+      "apps/web/.env.example",
+      "apps/web/.env.sample",
+      "apps/web/.env.template",
+      ".envrc",
+    ]) {
+      expect(classifyFile(file, 50).riskFlags, file).not.toContain("secret");
+    }
+  });
+
+  it("should flag common credential files with secret risk", () => {
+    for (const file of [
+      ".git-credentials",
+      ".pypirc",
+      "release.jks",
+      "android/app/debug.keystore",
+      ".aws/credentials",
+      "home/user/.aws/credentials",
+      ".aws\\credentials",
+    ]) {
+      expect(classifyFile(file, 100).riskFlags, file).toContain("secret");
+    }
+  });
+
+  it("should not flag unrelated credential-like paths", () => {
+    for (const file of [
+      "docs/credentials.md",
+      "aws/credentials",
+      "src/keystore.ts",
+    ]) {
+      expect(classifyFile(file, 100).riskFlags, file).not.toContain("secret");
+    }
   });
 
   it("should mark binary extensions as isBinary", () => {

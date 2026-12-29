@@ -1,0 +1,413 @@
+{
+  "commit": "df33712ac1b65227008c249efa4038a1baac12ae",
+  "conditions": {
+    "a": "without map",
+    "b": "with map"
+  },
+  "runner": "codex exec, account default model",
+  "mapBudget": 2000,
+  "runs": [
+    {
+      "run": "control",
+      "passed": 26,
+      "total": 31,
+      "failed": [
+        "threads preferredModelIds from .tcalc/team.json through to the recommendation",
+        "uses ordered preferences in cheapest",
+        "uses ordered preferences in balanced",
+        "uses ordered preferences in confidence",
+        "breaks remaining ties alphabetically"
+      ]
+    },
+    {
+      "run": "a1",
+      "usage": {
+        "input_tokens": 200629,
+        "cached_input_tokens": 157781,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 913,
+        "reasoning_output_tokens": 0
+      },
+      "edits": [
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "  const models = applyModelProfile(catalog.models, getActiveModelProfile(config.teamPolicy));",
+          "new": "  const profile = getActiveModelProfile(config.teamPolicy);\n  const models = applyModelProfile(catalog.models, profile);"
+        },
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "    privacyMode: privacy,\n    budget: options.tokenBudget,",
+          "new": "    privacyMode: privacy,\n    budget: options.tokenBudget,\n    preferredModelIds: profile?.preferredModelIds,"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  privacyMode?: PrivacySetting;\n}",
+          "new": "  privacyMode?: PrivacySetting;\n  preferredModelIds?: string[];\n}"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || a.model.id.localeCompare(b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));",
+          "new": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const preferredIds = options.preferredModelIds ?? [];\n  const preferenceRank = (id: string): number => {\n    const index = preferredIds.indexOf(id);\n    return index === -1 ? preferredIds.length : index;\n  };\n  const tieBreak = (a: typeof candidates[0], b: typeof candidates[0]): number =>\n    preferenceRank(a.model.id) - preferenceRank(b.model.id) || a.model.id.localeCompare(b.model.id);\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || tieBreak(a, b));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || tieBreak(a, b));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || tieBreak(a, b));"
+        }
+      ],
+      "tools": [
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "search": "recommendModels",
+          "status": 0
+        },
+        {
+          "search": "localeCompare",
+          "status": 0
+        },
+        {
+          "read": "apps\\cli\\src\\commands\\recommend.ts",
+          "chars": 1800
+        },
+        {
+          "read": "packages\\recommender\\src\\recommendModels.ts",
+          "chars": 9563
+        },
+        {
+          "read": "packages\\model-catalog\\src\\applyModelProfile.ts",
+          "chars": 698
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    {
+      "run": "b1",
+      "usage": {
+        "input_tokens": 125898,
+        "cached_input_tokens": 90701,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 857,
+        "reasoning_output_tokens": 0
+      },
+      "edits": [
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "  const models = applyModelProfile(catalog.models, getActiveModelProfile(config.teamPolicy));",
+          "new": "  const profile = getActiveModelProfile(config.teamPolicy);\n  const models = applyModelProfile(catalog.models, profile);"
+        },
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "    privacyMode: privacy,\n    budget: options.tokenBudget,",
+          "new": "    privacyMode: privacy,\n    budget: options.tokenBudget,\n    preferredModelIds: profile?.preferredModelIds,"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  privacyMode?: PrivacySetting;\n}",
+          "new": "  privacyMode?: PrivacySetting;\n  preferredModelIds?: string[];\n}"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || a.model.id.localeCompare(b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));",
+          "new": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const preferredIds = options.preferredModelIds ?? [];\n  const preferenceRank = (id: string): number => {\n    const index = preferredIds.indexOf(id);\n    return index === -1 ? preferredIds.length : index;\n  };\n  const comparePreference = (a: string, b: string): number =>\n    preferenceRank(a) - preferenceRank(b) || a.localeCompare(b);\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || comparePreference(a.model.id, b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || comparePreference(a.model.id, b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || comparePreference(a.model.id, b.model.id));"
+        }
+      ],
+      "tools": [
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "search": "recommendModels",
+          "status": 0
+        },
+        {
+          "read": "apps\\cli\\src\\commands\\recommend.ts",
+          "chars": 1800
+        },
+        {
+          "read": "packages\\recommender\\src\\recommendModels.ts",
+          "chars": 9563
+        },
+        {
+          "read": "packages\\model-catalog\\src\\applyModelProfile.ts",
+          "chars": 698
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    {
+      "run": "a2",
+      "usage": {
+        "input_tokens": 158634,
+        "cached_input_tokens": 120303,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 935,
+        "reasoning_output_tokens": 9
+      },
+      "edits": [
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "  const models = applyModelProfile(catalog.models, getActiveModelProfile(config.teamPolicy));",
+          "new": "  const profile = getActiveModelProfile(config.teamPolicy);\n  const models = applyModelProfile(catalog.models, profile);"
+        },
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "    models,\n    workspaceTokens: scanResult.includedTokens,",
+          "new": "    models,\n    preferredModelIds: profile?.preferredModelIds,\n    workspaceTokens: scanResult.includedTokens,"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  models: ModelInfo[];\n  workspaceTokens: number;",
+          "new": "  models: ModelInfo[];\n  preferredModelIds?: string[];\n  workspaceTokens: number;"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || a.model.id.localeCompare(b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));",
+          "new": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const preferences = options.preferredModelIds ?? [];\n  const compareIds = (a: string, b: string): number => {\n    const aIndex = preferences.indexOf(a);\n    const bIndex = preferences.indexOf(b);\n    return (aIndex === -1 ? preferences.length : aIndex) - (bIndex === -1 ? preferences.length : bIndex) || a.localeCompare(b);\n  };\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || compareIds(a.model.id, b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || compareIds(a.model.id, b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || compareIds(a.model.id, b.model.id));"
+        }
+      ],
+      "tools": [
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "search": "recommend",
+          "status": 0
+        },
+        {
+          "search": "recommendModels",
+          "status": 0
+        },
+        {
+          "search": "applyModelProfile(",
+          "status": 0
+        },
+        {
+          "search": "cheapestSufficient",
+          "status": 0
+        },
+        {
+          "read": "apps\\cli\\src\\commands\\recommend.ts",
+          "chars": 1800
+        },
+        {
+          "read": "packages\\recommender\\src\\recommendModels.ts",
+          "chars": 9563
+        },
+        {
+          "read": "packages\\model-catalog\\src\\applyModelProfile.ts",
+          "chars": 698
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    {
+      "run": "b2",
+      "usage": {
+        "input_tokens": 124561,
+        "cached_input_tokens": 89607,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 916,
+        "reasoning_output_tokens": 0
+      },
+      "edits": [
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "  const models = applyModelProfile(catalog.models, getActiveModelProfile(config.teamPolicy));",
+          "new": "  const profile = getActiveModelProfile(config.teamPolicy);\n  const models = applyModelProfile(catalog.models, profile);"
+        },
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "    privacyMode: privacy,\n    budget: options.tokenBudget,",
+          "new": "    privacyMode: privacy,\n    budget: options.tokenBudget,\n    preferredModelIds: profile?.preferredModelIds,"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  privacyMode?: PrivacySetting;\n}",
+          "new": "  privacyMode?: PrivacySetting;\n  preferredModelIds?: string[];\n}"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || a.model.id.localeCompare(b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));",
+          "new": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const preferredIds = options.preferredModelIds ?? [];\n  const preferenceRank = (id: string): number => {\n    const index = preferredIds.indexOf(id);\n    return index === -1 ? preferredIds.length : index;\n  };\n  const tieBreak = (a: typeof candidates[0], b: typeof candidates[0]): number =>\n    preferenceRank(a.model.id) - preferenceRank(b.model.id) || a.model.id.localeCompare(b.model.id);\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || tieBreak(a, b));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || tieBreak(a, b));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || tieBreak(a, b));"
+        }
+      ],
+      "tools": [
+        {
+          "search": "localeCompare",
+          "status": 0
+        },
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "read": "apps\\cli\\src\\commands\\recommend.ts",
+          "chars": 1800
+        },
+        {
+          "read": "packages\\recommender\\src\\recommendModels.ts",
+          "chars": 9563
+        },
+        {
+          "read": "packages\\model-catalog\\src\\applyModelProfile.ts",
+          "chars": 698
+        },
+        {
+          "search": "recommendModels(",
+          "status": 0
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    {
+      "run": "a3",
+      "usage": {
+        "input_tokens": 183493,
+        "cached_input_tokens": 146646,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1056,
+        "reasoning_output_tokens": 44
+      },
+      "edits": [
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "  const models = applyModelProfile(catalog.models, getActiveModelProfile(config.teamPolicy));",
+          "new": "  const profile = getActiveModelProfile(config.teamPolicy);\n  const models = applyModelProfile(catalog.models, profile);"
+        },
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "    privacyMode: privacy,\n    budget: options.tokenBudget,",
+          "new": "    privacyMode: privacy,\n    budget: options.tokenBudget,\n    preferredModelIds: profile?.preferredModelIds,"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  privacyMode?: PrivacySetting;\n}",
+          "new": "  privacyMode?: PrivacySetting;\n  preferredModelIds?: string[];\n}"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || a.model.id.localeCompare(b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));",
+          "new": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const preferredModelIds = options.preferredModelIds ?? [];\n  const preferenceRank = (id: string): number => {\n    const index = preferredModelIds.indexOf(id);\n    return index === -1 ? preferredModelIds.length : index;\n  };\n  const comparePreference = (a: typeof candidates[0], b: typeof candidates[0]): number =>\n    preferenceRank(a.model.id) - preferenceRank(b.model.id) || a.model.id.localeCompare(b.model.id);\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || comparePreference(a, b));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || comparePreference(a, b));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || comparePreference(a, b));"
+        }
+      ],
+      "tools": [
+        {
+          "search": "recommend",
+          "status": 0
+        },
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "search": "recommend",
+          "status": 0
+        },
+        {
+          "search": "packages/recommender/src",
+          "status": 1
+        },
+        {
+          "search": "recommendModels(",
+          "status": 0
+        },
+        {
+          "search": "applyModelProfile(",
+          "status": 0
+        },
+        {
+          "search": "activeProfile",
+          "status": 0
+        },
+        {
+          "read": "packages\\recommender\\src\\recommendModels.ts",
+          "chars": 9563
+        },
+        {
+          "read": "apps\\cli\\src\\commands\\recommend.ts",
+          "chars": 1800
+        },
+        {
+          "read": "packages\\model-catalog\\src\\applyModelProfile.ts",
+          "chars": 698
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    {
+      "run": "b3",
+      "usage": {
+        "input_tokens": 127008,
+        "cached_input_tokens": 90714,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 909,
+        "reasoning_output_tokens": 44
+      },
+      "edits": [
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "  const models = applyModelProfile(catalog.models, getActiveModelProfile(config.teamPolicy));",
+          "new": "  const profile = getActiveModelProfile(config.teamPolicy);\n  const models = applyModelProfile(catalog.models, profile);"
+        },
+        {
+          "file": "apps/cli/src/commands/recommend.ts",
+          "old": "    privacyMode: privacy,\n    budget: options.tokenBudget,",
+          "new": "    privacyMode: privacy,\n    budget: options.tokenBudget,\n    preferredModelIds: profile?.preferredModelIds,"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  privacyMode?: PrivacySetting;\n}",
+          "new": "  privacyMode?: PrivacySetting;\n  preferredModelIds?: string[];\n}"
+        },
+        {
+          "file": "packages/recommender/src/recommendModels.ts",
+          "old": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || a.model.id.localeCompare(b.model.id));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || a.model.id.localeCompare(b.model.id));",
+          "new": "  const usedIds = new Set<string>();\n  const duplicationReason = \"Same model selected for multiple tiers due to limited fitting candidates\";\n  const preferredModelIds = options.preferredModelIds ?? [];\n  const preferenceRank = (id: string): number => {\n    const index = preferredModelIds.indexOf(id);\n    return index === -1 ? preferredModelIds.length : index;\n  };\n  const comparePreference = (a: ModelInfo, b: ModelInfo): number =>\n    preferenceRank(a.id) - preferenceRank(b.id) || a.id.localeCompare(b.id);\n  const cheapestRanked = [...candidates].sort((a, b) =>\n    a.cost.totalCost - b.cost.totalCost || b.score.totalScore - a.score.totalScore || comparePreference(a.model, b.model));\n  const balancedRanked = [...candidates].sort((a, b) =>\n    b.score.totalScore - a.score.totalScore || a.cost.totalCost - b.cost.totalCost || comparePreference(a.model, b.model));\n  const confidenceRanked = [...candidates].sort((a, b) =>\n    confidenceScore(b) - confidenceScore(a) || b.score.totalScore - a.score.totalScore || comparePreference(a.model, b.model));"
+        }
+      ],
+      "tools": [
+        {
+          "search": "preferredModelIds",
+          "status": 0
+        },
+        {
+          "search": "recommendModels",
+          "status": 0
+        },
+        {
+          "read": "apps\\cli\\src\\commands\\recommend.ts",
+          "chars": 1800
+        },
+        {
+          "read": "packages\\recommender\\src\\recommendModels.ts",
+          "chars": 9563
+        },
+        {
+          "read": "packages\\core\\src\\teamPolicy.ts",
+          "chars": 4035
+        },
+        {
+          "read": "packages\\model-catalog\\src\\applyModelProfile.ts",
+          "chars": 698
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    }
+  ]
+}
