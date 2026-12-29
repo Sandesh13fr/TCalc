@@ -76,7 +76,21 @@ See the [VSIX installation guide](./docs/install-vsix.md) for the local package 
 
 ## Use the CLI
 
-The standalone CLI is not published as an installable package yet. To use it now, build from source and generate a map:
+With Node.js 22 or newer, install [tcalc-cli](https://www.npmjs.com/package/tcalc-cli) globally.
+
+```bash
+npm install -g tcalc-cli
+```
+
+From your project directory, generate a map and save it as Markdown.
+
+```bash
+tcalc repo-map . --budget 8000 --output repo-map.md
+```
+
+Omit `--output` to print the map. Run `tcalc --help` to explore scanning, recommendations, reports and MCP commands.
+
+### Build from source
 
 Building from source needs **Node.js 22** and **pnpm 11.5.2**. For the fork, clone, and setup walkthrough, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -88,7 +102,7 @@ pnpm cli repo-map ./my-project --budget 8000
 pnpm cli repo-map ./my-project --budget 8000 --output repo-map.md
 ```
 
-The output path is optional. The first command prints the map; the second saves it. Other commands scan workspaces, recommend models, generate agent rules and reports, validate model catalogs, create MCP configs, and start the local MCP server. Run `pnpm cli --help` for the complete command list. Standalone CLI packaging is tracked in [#277](https://github.com/Sandesh13fr/TCalc/issues/277); bundled catalog portability is tracked in [#17](https://github.com/Sandesh13fr/TCalc/issues/17).
+See the [CLI release guide](./docs/cli-release.md) to build and test a standalone package.
 
 ### Ignore sources and precedence
 
