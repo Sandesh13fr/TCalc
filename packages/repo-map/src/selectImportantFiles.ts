@@ -154,6 +154,15 @@ function getLanguage(extension: string): string | undefined {
   return langMap[extension];
 }
 
+// Risk flags that mean the file content itself may be sensitive. Other flags such as
+// "generated", "lockfile" or "build-output" only describe token cost, so an excluded file
+// carrying just those is not a risk warning.
+const SENSITIVE_RISK_FLAGS = new Set(["secret", "database-dump"]);
+
+function isSensitiveExclusion(riskFlags: readonly string[]): boolean {
+  return riskFlags.some((flag) => SENSITIVE_RISK_FLAGS.has(flag));
+}
+
 export function selectImportantFiles(
   scanResult: WorkspaceScanResult,
   options: RepoMapOptions,
@@ -226,10 +235,12 @@ export function selectImportantFiles(
 
   for (const file of scanResult.files.filter((f) => !f.included)) {
     const rp = file.relativePath.replace(/\\/g, "/");
+    const sensitive = isSensitiveExclusion(file.riskFlags);
     const repoFile: RepoMapFile = {
       relativePath: rp,
       language: getLanguage(file.extension),
-      estimatedTokens: file.estimatedTokens,
+      estimatedTokens: sensitive ? 0 : file.estimatedTokens,
+      ...(sensitive ? { excludedFromScan: true } : {}),
       reason: file.excludedReason ?? "Excluded by configuration",
       priority: 0,
     };
@@ -240,6 +251,8 @@ export function selectImportantFiles(
     if (isGeneratedEntry(rp, file.extension, file.riskFlags)) {
       generatedFiles.push(repoFile);
     }
+
+    if (sensitive) riskyFiles.push(repoFile);
   }
 
   const allImportant = [...entryPoints, ...configFiles, ...documentationFiles, ...testFiles, ...sourceFiles];

@@ -26,9 +26,9 @@ describe("scan cache persistence", () => {
     const cacheFile = path.join(root, "cache.json");
     const files = new Map([["src/index.ts", entry(42)]]);
 
-    await saveScanCache(cacheFile, "tok-v1", files);
+    await saveScanCache(cacheFile, "tok-v1", root, files);
 
-    expect(await loadScanCache(cacheFile, "tok-v1")).toEqual(files);
+    expect(await loadScanCache(cacheFile, "tok-v1", root)).toEqual(files);
   });
 
   it("treats corrupt cache content as a cache miss", async () => {
@@ -36,15 +36,15 @@ describe("scan cache persistence", () => {
     const cacheFile = path.join(root, "cache.json");
     await writeFile(cacheFile, "{not-json", "utf8");
 
-    expect(await loadScanCache(cacheFile, "tok-v1")).toEqual(new Map());
+    expect(await loadScanCache(cacheFile, "tok-v1", root)).toEqual(new Map());
   });
 
   it("treats a tokenizer mismatch as a cache miss", async () => {
     const root = await temporaryRoot();
     const cacheFile = path.join(root, "cache.json");
-    await saveScanCache(cacheFile, "tok-v1", new Map([["a.ts", entry(1)]]));
+    await saveScanCache(cacheFile, "tok-v1", root, new Map([["a.ts", entry(1)]]));
 
-    expect(await loadScanCache(cacheFile, "tok-v2")).toEqual(new Map());
+    expect(await loadScanCache(cacheFile, "tok-v2", root)).toEqual(new Map());
   });
 
   it("supports overlapping saves without sharing a temporary path", async () => {
@@ -54,8 +54,8 @@ describe("scan cache persistence", () => {
     const second = new Map([["second.ts", entry(2)]]);
 
     await Promise.all([
-      saveScanCache(cacheFile, "tok-v1", first),
-      saveScanCache(cacheFile, "tok-v1", second),
+      saveScanCache(cacheFile, "tok-v1", root, first),
+      saveScanCache(cacheFile, "tok-v1", root, second),
     ]);
 
     const persisted = JSON.parse(await readFile(cacheFile, "utf8")) as { files: Record<string, ScanCacheEntry> };
