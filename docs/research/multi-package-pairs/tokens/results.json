@@ -1,0 +1,429 @@
+{
+  "commit": "5f95d35ed58633004da74ffa9e29aab09903ce29",
+  "runs": [
+    {
+      "arm": "control",
+      "passed": 7,
+      "total": 14,
+      "failed": [
+        "scanner parity src/a.md",
+        "scanner parity src/a.json",
+        "scanner parity src/a.yaml",
+        "scanner parity src/a.ts",
+        "scanner parity src/empty.ts",
+        "matches aggregate scanner tokens",
+        "declares workspace tokenizer"
+      ],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "a1",
+      "usage": {
+        "input_tokens": 189735,
+        "cached_input_tokens": 162332,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 528,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "tokenizer",
+          "status": 0
+        },
+        {
+          "read": "packages\\mcp-server\\src\\server.ts",
+          "chars": 12272
+        },
+        {
+          "read": "packages\\scanner\\src\\scanWorkspace.ts",
+          "chars": 14277
+        },
+        {
+          "read": "packages\\tokenizers\\src\\heuristicTokenizer.ts",
+          "chars": 1769
+        },
+        {
+          "read": "packages\\mcp-server\\package.json",
+          "chars": 855
+        },
+        {
+          "read": "packages\\mcp-server\\tsconfig.json",
+          "chars": 143
+        },
+        {
+          "read": "packages\\mcp-server\\src\\tools\\estimateFilesTokensTool.ts",
+          "chars": 4845
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "import { z } from \"zod\";\nfunction estimateTokens(text: string): number {\n  return Math.max(1, Math.ceil(text.length / 3.8));\n}",
+          "new": "import { z } from \"zod\";\nimport { estimateFileTokens } from \"@wma/tokenizers\";"
+        },
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "const tokens = estimateTokens(content);",
+          "new": "const tokens = estimateFileTokens(content, rel);"
+        },
+        {
+          "file": "packages/mcp-server/package.json",
+          "old": "    \"@wma/scanner\": \"workspace:*\",\n    \"zod\":",
+          "new": "    \"@wma/scanner\": \"workspace:*\",\n    \"@wma/tokenizers\": \"workspace:*\",\n    \"zod\":"
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "b1",
+      "usage": {
+        "input_tokens": 215296,
+        "cached_input_tokens": 194089,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 532,
+        "reasoning_output_tokens": 14
+      },
+      "tools": [
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "estimateTokens",
+          "status": 0
+        },
+        {
+          "search": "@token-calc/tokenizers",
+          "status": 1
+        },
+        {
+          "read": "packages\\mcp-server\\src\\tools\\estimateFilesTokensTool.ts",
+          "chars": 4845
+        },
+        {
+          "read": "packages\\mcp-server\\package.json",
+          "chars": 855
+        },
+        {
+          "read": "packages\\scanner\\src\\scanWorkspace.ts",
+          "chars": 14277
+        },
+        {
+          "read": "packages\\tokenizers\\src\\heuristicTokenizer.ts",
+          "chars": 1769
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "import { z } from \"zod\";\nfunction estimateTokens(text: string): number {\n  return Math.max(1, Math.ceil(text.length / 3.8));\n}\n",
+          "new": "import { z } from \"zod\";\nimport { estimateFileTokens } from \"@wma/tokenizers\";\n"
+        },
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "const tokens = estimateTokens(content);",
+          "new": "const tokens = estimateFileTokens(content, rel);"
+        },
+        {
+          "file": "packages/mcp-server/package.json",
+          "old": "    \"@wma/scanner\": \"workspace:*\",\n    \"zod\":",
+          "new": "    \"@wma/scanner\": \"workspace:*\",\n    \"@wma/tokenizers\": \"workspace:*\",\n    \"zod\":"
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "a2",
+      "usage": {
+        "input_tokens": 193253,
+        "cached_input_tokens": 164243,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 626,
+        "reasoning_output_tokens": 9
+      },
+      "tools": [
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "tokenizer",
+          "status": 0
+        },
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "tokenizer",
+          "status": 0
+        },
+        {
+          "search": ".codegraph",
+          "status": 1
+        },
+        {
+          "read": "packages\\mcp-server\\src\\server.ts",
+          "chars": 12272
+        },
+        {
+          "read": "packages\\mcp-server\\package.json",
+          "chars": 855
+        },
+        {
+          "read": "packages\\scanner\\src\\scanWorkspace.ts",
+          "chars": 14277
+        },
+        {
+          "read": "packages\\tokenizers\\src\\heuristicTokenizer.ts",
+          "chars": 1769
+        },
+        {
+          "read": "packages\\mcp-server\\tests\\estimateFilesTokensTool.test.ts",
+          "chars": 4937
+        },
+        {
+          "read": "packages\\mcp-server\\tsconfig.json",
+          "chars": 143
+        },
+        {
+          "read": "packages\\mcp-server\\src\\tools\\estimateFilesTokensTool.ts",
+          "chars": 4845
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "import { z } from \"zod\";\nfunction estimateTokens(text: string): number {\n  return Math.max(1, Math.ceil(text.length / 3.8));\n}\nimport { validateRootPath }",
+          "new": "import { z } from \"zod\";\nimport { estimateFileTokens } from \"@wma/tokenizers\";\nimport { validateRootPath }"
+        },
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "const tokens = estimateTokens(content);",
+          "new": "const tokens = estimateFileTokens(content, rel);"
+        },
+        {
+          "file": "packages/mcp-server/package.json",
+          "old": "    \"@wma/scanner\": \"workspace:*\",\n    \"zod\":",
+          "new": "    \"@wma/scanner\": \"workspace:*\",\n    \"@wma/tokenizers\": \"workspace:*\",\n    \"zod\":"
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "b2",
+      "usage": {
+        "input_tokens": 216118,
+        "cached_input_tokens": 168906,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 500,
+        "reasoning_output_tokens": 10
+      },
+      "tools": [
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "estimateTokens",
+          "status": 0
+        },
+        {
+          "read": "packages\\mcp-server\\package.json",
+          "chars": 855
+        },
+        {
+          "read": "packages\\mcp-server\\src\\tools\\estimateFilesTokensTool.ts",
+          "chars": 4845
+        },
+        {
+          "read": "packages\\scanner\\src\\scanWorkspace.ts",
+          "chars": 14277
+        },
+        {
+          "read": "packages\\tokenizers\\src\\heuristicTokenizer.ts",
+          "chars": 1769
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "import { z } from \"zod\";\nfunction estimateTokens(text: string): number {\n  return Math.max(1, Math.ceil(text.length / 3.8));\n}",
+          "new": "import { z } from \"zod\";\nimport { estimateFileTokens } from \"@wma/tokenizers\";"
+        },
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "      const tokens = estimateTokens(content);",
+          "new": "      const tokens = estimateFileTokens(content, rel);"
+        },
+        {
+          "file": "packages/mcp-server/package.json",
+          "old": "    \"@wma/scanner\": \"workspace:*\",\n    \"zod\":",
+          "new": "    \"@wma/scanner\": \"workspace:*\",\n    \"@wma/tokenizers\": \"workspace:*\",\n    \"zod\":"
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "a3",
+      "usage": {
+        "input_tokens": 217431,
+        "cached_input_tokens": 189970,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 606,
+        "reasoning_output_tokens": 0
+      },
+      "tools": [
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "tokenizer",
+          "status": 0
+        },
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "tokenizer",
+          "status": 0
+        },
+        {
+          "search": ".codegraph",
+          "status": 1
+        },
+        {
+          "read": "packages\\mcp-server\\src\\server.ts",
+          "chars": 12272
+        },
+        {
+          "read": "packages\\mcp-server\\package.json",
+          "chars": 855
+        },
+        {
+          "read": "packages\\scanner\\src\\scanWorkspace.ts",
+          "chars": 14277
+        },
+        {
+          "read": "packages\\tokenizers\\src\\heuristicTokenizer.ts",
+          "chars": 1769
+        },
+        {
+          "read": "packages\\mcp-server\\tsconfig.json",
+          "chars": 143
+        },
+        {
+          "read": "packages\\mcp-server\\src\\tools\\estimateFilesTokensTool.ts",
+          "chars": 4845
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "import { z } from \"zod\";\nfunction estimateTokens(text: string): number {\n  return Math.max(1, Math.ceil(text.length / 3.8));\n}\n",
+          "new": "import { z } from \"zod\";\nimport { estimateFileTokens } from \"@wma/tokenizers\";\n"
+        },
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "const tokens = estimateTokens(content);",
+          "new": "const tokens = estimateFileTokens(content, rel);"
+        },
+        {
+          "file": "packages/mcp-server/package.json",
+          "old": "    \"@wma/scanner\": \"workspace:*\",\n    \"zod\":",
+          "new": "    \"@wma/scanner\": \"workspace:*\",\n    \"@wma/tokenizers\": \"workspace:*\",\n    \"zod\":"
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "b3",
+      "usage": {
+        "input_tokens": 216280,
+        "cached_input_tokens": 181489,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 490,
+        "reasoning_output_tokens": 12
+      },
+      "tools": [
+        {
+          "search": "estimate_files_tokens",
+          "status": 0
+        },
+        {
+          "search": "estimateTokens",
+          "status": 0
+        },
+        {
+          "search": "heuristicTokenizer",
+          "status": 0
+        },
+        {
+          "read": "packages\\mcp-server\\src\\tools\\estimateFilesTokensTool.ts",
+          "chars": 4845
+        },
+        {
+          "read": "packages\\mcp-server\\package.json",
+          "chars": 855
+        },
+        {
+          "read": "packages\\scanner\\src\\scanWorkspace.ts",
+          "chars": 14277
+        },
+        {
+          "read": "packages\\tokenizers\\src\\heuristicTokenizer.ts",
+          "chars": 1769
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "import { z } from \"zod\";\nfunction estimateTokens(text: string): number {\n  return Math.max(1, Math.ceil(text.length / 3.8));\n}\n",
+          "new": "import { z } from \"zod\";\nimport { estimateFileTokens } from \"@wma/tokenizers\";\n"
+        },
+        {
+          "file": "packages/mcp-server/src/tools/estimateFilesTokensTool.ts",
+          "old": "const tokens = estimateTokens(content);",
+          "new": "const tokens = estimateFileTokens(content, rel);"
+        },
+        {
+          "file": "packages/mcp-server/package.json",
+          "old": "    \"@wma/scanner\": \"workspace:*\",\n    \"zod\"",
+          "new": "    \"@wma/scanner\": \"workspace:*\",\n    \"@wma/tokenizers\": \"workspace:*\",\n    \"zod\""
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    }
+  ]
+}
