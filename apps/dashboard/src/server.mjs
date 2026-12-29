@@ -29,7 +29,7 @@ export function createDashboardServer(options = {}) {
       if (request.method === "GET" && url.pathname === "/api/reports") {
         const denied = denyRead(request, token, publicRead, sessions);
         if (denied) return json(response, denied.status, denied.body, denied.headers);
-        return json(response, 200, await listReports(dataDir));
+        return json(response, 200, await listReports(dataDir, options.warn ?? console.warn));
       }
       if (request.method === "POST" && url.pathname === "/api/session") {
         if (!token) return json(response, 503, { error: "Report access is disabled until TCALC_DASHBOARD_TOKEN is set" });
@@ -124,14 +124,28 @@ async function serveStatic(response, publicDir, pathname) {
   return false;
 }
 
-async function listReports(dataDir) {
+async function listReports(dataDir, warn) {
   try {
     const files = (await readdir(dataDir)).filter((file) => /^[\w-]+\.json$/.test(file));
     const reports = await Promise.all(files.map(async (file) => {
-      const report = JSON.parse(await readFile(path.join(dataDir, file), "utf8"));
-      return { id: file.slice(0, -5), title: report.title, generatedAt: report.generatedAt, goal: report.goal, summary: report.summary };
+      try {
+        const report = JSON.parse(await readFile(path.join(dataDir, file), "utf8"));
+        if (isWorkspaceReport(report)) {
+          const { title, generatedAt, goal, summary } = report;
+          return { id: file.slice(0, -5), title, generatedAt, goal, summary };
+        }
+      } catch {
+        // Parser and filesystem errors can contain report data or absolute paths.
+      }
+      try {
+        warn("Skipping invalid or unreadable dashboard report");
+      } catch {
+        // A diagnostic failure must not hide valid reports.
+      }
+      return null;
     }));
-    return reports.sort((a, b) => String(b.generatedAt).localeCompare(String(a.generatedAt)));
+    return reports.filter(Boolean).sort((a, b) =>
+      b.generatedAt.localeCompare(a.generatedAt) || b.id.localeCompare(a.id));
   } catch (error) {
     if (error.code === "ENOENT") return [];
     throw error;
