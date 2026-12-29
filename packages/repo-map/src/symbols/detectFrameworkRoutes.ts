@@ -1,6 +1,16 @@
 import type { WorkspaceScanResult, RepoMapRoute, RepoMapFile } from "@wma/core";
 import { readFileSync } from "node:fs";
 
+import { maskPythonNonCode } from "./parsers/pythonSymbols.js";
+import { maskNonCode } from "./parsers/cLikeSymbols.js";
+import { transformSource } from "./transformSource.js";
+
+function maskCommentsAndStrings(content: string, extension: string): string {
+  if (extension === ".py") return maskPythonNonCode(content);
+  if (extension === ".java" || extension === ".kt") return maskNonCode(content, extension);
+  return transformSource(content, true, extension);
+}
+
 function hasNextProjectSignal(
   root: string,
   pathSet: Set<string>,
@@ -116,15 +126,28 @@ export function detectFrameworkRoutes(
   for (const file of scanResult.files) {
     if (!pathSet.has(file.relativePath)) continue;
     if (![".ts", ".tsx", ".js", ".jsx"].includes(file.extension)) continue;
+
     try {
       const content = readFileSync(file.path, "utf-8");
-      const routeRegex = /(?:app|router)\.(get|post|put|delete|patch|use)\s*\(\s*['"`]([^'"`]+)['"`]/g;
+      const codeMask = maskCommentsAndStrings(content, file.extension);
+
+      const routeRegex =
+        /(?:app|router)\.(get|post|put|delete|patch|use)\s*\(\s*['"`]([^'"`]+)['"`]/g;
+
       let m: RegExpExecArray | null;
+
       while ((m = routeRegex.exec(content)) !== null) {
-        routes.push({ relativePath: file.relativePath, routePattern: m[2], framework: "express", reason: `${m[1].toUpperCase()} ${m[2]}` });
+        if (codeMask[m.index] === " ") continue;
+
+        routes.push({
+          relativePath: file.relativePath,
+          routePattern: m[2],
+          framework: "express",
+          reason: `${m[1].toUpperCase()} ${m[2]}`,
+        });
       }
     } catch {
-      // Skip files that can't be read
+      // Skip files that can't be read.
     }
   }
 
@@ -132,6 +155,7 @@ export function detectFrameworkRoutes(
     if (!pathSet.has(file.relativePath) || ![".py", ".java", ".kt"].includes(file.extension)) continue;
     try {
       const content = readFileSync(file.path, "utf-8");
+      const codeMask = maskCommentsAndStrings(content, file.extension);
       const patterns = file.extension === ".py"
         ? [
             { regex: /@(app|router)\.(get|post|put|delete|patch)\s*\(\s*['"]([^'"]+)['"]/g, framework: "fastapi" as const },
@@ -141,6 +165,8 @@ export function detectFrameworkRoutes(
       for (const { regex, framework } of patterns) {
         let match: RegExpExecArray | null;
         while ((match = regex.exec(content)) !== null) {
+          if (codeMask[match.index] === " ") continue;
+
           const route = match[3] ?? match[2] ?? match[1];
           routes.push({ relativePath: file.relativePath, routePattern: route, framework, reason: `${framework} route: ${route}` });
         }

@@ -1,3 +1,4 @@
+import { transformSource } from "../symbols/transformSource.js";
 import type {
   CompactionStage,
   CompactedCodeResult,
@@ -19,26 +20,48 @@ const CONTROL_FLOW_KEYWORDS = new Set([
 export function stripComments(code: string, language?: string): string {
   const isPython = language?.toLowerCase().includes("python") || language?.toLowerCase() === "py";
 
-  let result = code;
   if (!isPython) {
-    // Strip multi-line comments /* ... */
-    result = result.replace(/\/\*[\s\S]*?\*\//g, "");
-    // Strip single-line comments // ...
-    result = result.replace(/(^|[^\\])\/\/.*$/gm, "$1");
-  } else {
-    // Python comments # ...
-    result = result.replace(/(^|[^\\])#.*$/gm, "$1");
-    // Python triple-quoted docstrings """ ... """
-    result = result.replace(/"""[\s\S]*?"""/g, '"""..."""');
-    result = result.replace(/'''[\s\S]*?'''/g, "'''...'''");
+    const jsx = /^(jsx|tsx|typescript react|javascript react)$/i.test(language ?? "");
+    return transformSource(code, false, jsx ? ".tsx" : ".ts");
   }
-
-  // Remove empty comment lines and excessive consecutive blank lines
-  return result
-    .split("\n")
-    .map((line) => line.trimEnd())
-    .filter((line, idx, arr) => line.length > 0 || (idx > 0 && arr[idx - 1].length > 0))
-    .join("\n");
+  let result = "";
+  let depth = 0;
+  let line = "";
+  let docAllowed = true;
+  let i = 0;
+  while (i < code.length) {
+    const c = code[i];
+    if (c === "#") {
+      while (i < code.length && code[i] !== "\n" && code[i] !== "\r") i++;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      const start = i;
+      const quote = code.startsWith(c.repeat(3), i) ? c.repeat(3) : c;
+      i += quote.length;
+      while (i < code.length && !code.startsWith(quote, i)) {
+        i += code[i] === "\\" ? 2 : 1;
+      }
+      const closed = i < code.length;
+      if (closed) i += quote.length;
+      const doc = closed && quote.length === 3 && !depth && !line.trim() && docAllowed &&
+        /^[ \t]*(?:#|\r|\n|$)/.test(code.slice(i));
+      result += doc ? quote + "..." + quote : code.slice(start, i);
+      line += "literal";
+      docAllowed = false;
+      continue;
+    }
+    if ("([{".includes(c)) depth++;
+    if (")]}".includes(c)) depth = Math.max(0, depth - 1);
+    if (c === "\n") {
+      if (line.trim()) docAllowed = !depth && /^\s*(?:async\s+def|def|class)\b.*:\s*$/.test(line);
+      line = "";
+    } else {
+      line += c;
+    }
+    result += code[i++];
+  }
+  return result;
 }
 
 /**
