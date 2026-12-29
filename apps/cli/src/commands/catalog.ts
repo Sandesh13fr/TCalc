@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { bundledCatalog } from "../utils/loadCatalog.js";
 import { fetchCatalogFeed, loadModelCatalog, validateCatalogFreshness, validateModelCatalog } from "@wma/model-catalog";
 import type { ModelCatalog } from "@wma/core";
 
@@ -14,7 +16,7 @@ export async function executeCatalogFetch(url: string): Promise<string> {
 }
 
 export async function executeCatalogValidate(options: CatalogValidateOptions): Promise<{ valid: boolean; message: string; exitCode: number }> {
-  const catalogPath = options.path ?? "catalogs/models.json";
+  const catalogPath = options.path ?? (existsSync("catalogs/models.json") ? "catalogs/models.json" : bundledCatalog);
   const catalog: ModelCatalog = loadModelCatalog(catalogPath);
 
   if (catalog.models.length === 0) {

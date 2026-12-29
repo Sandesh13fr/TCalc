@@ -1,8 +1,11 @@
 import { loadModelCatalog, validateModelCatalog } from "@wma/model-catalog";
 import type { ModelCatalog } from "@wma/core";
+import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { findCatalogInWorkspace } from "./paths.js";
 import { CliError } from "./errors.js";
+
+export const bundledCatalog = fileURLToPath(new URL("../../../../catalogs/models.json", import.meta.url));
 
 export function resolveCatalog(catalogPath?: string, rootPath?: string): ModelCatalog {
   if (catalogPath) {
@@ -12,12 +15,18 @@ export function resolveCatalog(catalogPath?: string, rootPath?: string): ModelCa
   if (rootPath) {
     const candidates = findCatalogInWorkspace(rootPath);
     for (const cp of candidates) {
-      const cat = loadModelCatalog(cp);
+      const cat = loadModelCatalog(cp, { warnIfMissing: false });
       if (cat.models.length > 0) return validateLoadedCatalog(cat, cp);
     }
   }
-  // fallback: try default bundled catalogs directory
-  return validateLoadedCatalog(loadModelCatalog("catalogs"), "catalogs/models.json");
+  let catalog: ModelCatalog;
+  try {
+    catalog = loadModelCatalog(bundledCatalog, { strict: true });
+  } catch (error) {
+    throw new CliError(`Cannot load bundled catalog at ${bundledCatalog}: ${(error as Error).message}`);
+  }
+  if (!catalog.models.length) throw new CliError(`Empty bundled model catalog at ${bundledCatalog}`);
+  return validateLoadedCatalog(catalog, bundledCatalog);
 }
 
 function validateLoadedCatalog(catalog: ModelCatalog, source: string): ModelCatalog {

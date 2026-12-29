@@ -20,7 +20,7 @@ import { executeInit } from "./commands/init.js";
 const program = new Command();
 
 program
-  .name("wma")
+  .name("tcalc")
   .description("TCalc — local-first workspace analysis and AI agent optimization")
   .version("0.1.4")
   .option("--debug", "Show stack traces on error")
@@ -28,10 +28,10 @@ program
     "after",
     `
 Examples:
-  $ wma scan ./my-project
-  $ wma recommend ./my-project
-  $ wma repo-map ./my-project
-  $ wma rules ./my-project --target cursor
+  $ tcalc scan ./my-project
+  $ tcalc recommend ./my-project
+  $ tcalc repo-map ./my-project
+  $ tcalc rules ./my-project --target cursor
 `,
   );
 program

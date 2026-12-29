@@ -11,9 +11,9 @@ describe("CLI help", () => {
     });
 
     expect(output).toContain("Examples:");
-    expect(output).toContain("$ wma scan ./my-project");
-    expect(output).toContain("$ wma recommend ./my-project");
-    expect(output).toContain("$ wma repo-map ./my-project");
-    expect(output).toContain("$ wma rules ./my-project --target cursor");
+    expect(output).toContain("$ tcalc scan ./my-project");
+    expect(output).toContain("$ tcalc recommend ./my-project");
+    expect(output).toContain("$ tcalc repo-map ./my-project");
+    expect(output).toContain("$ tcalc rules ./my-project --target cursor");
   });
 });
