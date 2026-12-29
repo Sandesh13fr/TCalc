@@ -1,0 +1,372 @@
+{
+  "commit": "cf73bb7707f68aedf1896b0a70868feea67cd374",
+  "runs": [
+    {
+      "arm": "control",
+      "passed": 8,
+      "total": 12,
+      "failed": [
+        "propagates EACCES even when existence probe returns false",
+        "reports malformed JSON at catalogs and checks the other catalog",
+        "reports malformed JSON at .tcalc and checks the other catalog",
+        "validates .tcalc"
+      ],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "a1",
+      "usage": {
+        "input_tokens": 170105,
+        "cached_input_tokens": 150839,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 772,
+        "reasoning_output_tokens": 89
+      },
+      "tools": [
+        {
+          "search": "Update Model Catalog",
+          "status": 0
+        },
+        {
+          "search": "loadModelCatalog",
+          "status": 0
+        },
+        {
+          "search": ".codegraph",
+          "status": 1
+        },
+        {
+          "read": "packages\\model-catalog\\src\\loadModelCatalog.ts",
+          "chars": 6980
+        },
+        {
+          "read": "apps\\vscode-extension\\src\\commands\\updateModelCatalogCommand.ts",
+          "chars": 2465
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "    if (!existsSync(modelsPath)) {\n      if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);\n      return { version: \"1.0\", updatedAt: new Date().toISOString().split(\"T\")[0], models: [] };\n    }\n\n",
+          "new": ""
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "      } catch {\n        // not found\n      }\n\n      try {\n        const wsCatalog2",
+          "new": "      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath1}: ${error instanceof Error ? error.message : String(error)}`);\n      }\n\n      try {\n        const wsCatalog2"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n        }\n      } catch {\n        // not found\n      }",
+          "new": "          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n          const wsWarnings = validateModelCatalog(wsCatalog2.models);\n          if (wsWarnings.length > 0) {\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        }\n      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath2}: ${error instanceof Error ? error.message : String(error)}`);\n      }"
+        }
+      ],
+      "passed": 12,
+      "total": 12,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "b1",
+      "usage": {
+        "input_tokens": 212931,
+        "cached_input_tokens": 169146,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 771,
+        "reasoning_output_tokens": 77
+      },
+      "tools": [
+        {
+          "search": "loadCatalog",
+          "status": 0
+        },
+        {
+          "search": "Update Model Catalog",
+          "status": 0
+        },
+        {
+          "search": "loadModelCatalog",
+          "status": 0
+        },
+        {
+          "read": "packages\\model-catalog\\src\\loadModelCatalog.ts",
+          "chars": 6980
+        },
+        {
+          "read": "apps\\vscode-extension\\src\\commands\\updateModelCatalogCommand.ts",
+          "chars": 2465
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "    if (!existsSync(modelsPath)) {\n      if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);\n      return { version: \"1.0\", updatedAt: new Date().toISOString().split(\"T\")[0], models: [] };\n    }\n\n    const raw = readFileSync(modelsPath, \"utf-8\");",
+          "new": "    const raw = readFileSync(modelsPath, \"utf-8\");"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "      } catch {\n        // not found\n      }\n\n      try {\n        const wsCatalog2 = loadModelCatalog(workspaceCatalogPath2, { warnIfMissing: false });\n        if (wsCatalog2.models.length > 0) {\n          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n        }\n      } catch {\n        // not found\n      }",
+          "new": "      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath1}: ${String(error)}`);\n      }\n\n      try {\n        const wsCatalog2 = loadModelCatalog(workspaceCatalogPath2, { warnIfMissing: false });\n        if (wsCatalog2.models.length > 0) {\n          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n          const wsWarnings = validateModelCatalog(wsCatalog2.models);\n          if (wsWarnings.length > 0) {\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        }\n      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath2}: ${String(error)}`);\n      }"
+        }
+      ],
+      "passed": 12,
+      "total": 12,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "a2",
+      "usage": {
+        "input_tokens": 213937,
+        "cached_input_tokens": 183951,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1213,
+        "reasoning_output_tokens": 211
+      },
+      "tools": [
+        {
+          "search": "Update Model Catalog",
+          "status": 0
+        },
+        {
+          "search": "loadModelCatalog",
+          "status": 0
+        },
+        {
+          "search": ".codegraph/",
+          "status": 1
+        },
+        {
+          "read": "packages\\model-catalog\\src\\loadModelCatalog.ts",
+          "chars": 6980
+        },
+        {
+          "read": "apps\\vscode-extension\\src\\commands\\updateModelCatalogCommand.ts",
+          "chars": 2465
+        },
+        {
+          "read": "packages\\model-catalog\\tests\\loadModelCatalog.test.ts",
+          "chars": 3025
+        },
+        {
+          "search": "parseModelCatalog(",
+          "status": 0
+        },
+        {
+          "search": "models: []",
+          "status": 0
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "    if (!existsSync(modelsPath)) {\n      if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);\n      return { version: \"1.0\", updatedAt: new Date().toISOString().split(\"T\")[0], models: [] };\n    }\n\n",
+          "new": ""
+        },
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "  if (!isRecord(value)) return { version: \"1.0\", updatedAt: today, models: [] };\n  return {\n    version: typeof value.version === \"string\" ? value.version : \"1.0\",\n    updatedAt: typeof value.updatedAt === \"string\" ? value.updatedAt : today,\n    models: Array.isArray(value.models) ? value.models as ModelInfo[] : [],\n  };",
+          "new": "  if (!isRecord(value) || !Array.isArray(value.models)) throw new Error(\"Catalog must contain a models array\");\n  return {\n    version: typeof value.version === \"string\" ? value.version : \"1.0\",\n    updatedAt: typeof value.updatedAt === \"string\" ? value.updatedAt : today,\n    models: value.models as ModelInfo[],\n  };"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "      try {\n        const wsCatalog1 = loadModelCatalog(workspaceCatalogPath1, { warnIfMissing: false });\n        if (wsCatalog1.models.length > 0) {\n          messages.push(`Workspace override (catalogs/models.json): ${wsCatalog1.models.length} model(s).`);\n          const wsWarnings = validateModelCatalog(wsCatalog1.models);\n          if (wsWarnings.length > 0) {\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        }\n      } catch {\n        // not found\n      }\n\n      try {\n        const wsCatalog2 = loadModelCatalog(workspaceCatalogPath2, { warnIfMissing: false });\n        if (wsCatalog2.models.length > 0) {\n          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n        }\n      } catch {\n        // not found\n      }",
+          "new": "      for (const workspaceCatalogPath of [workspaceCatalogPath1, workspaceCatalogPath2]) {\n        try {\n          const wsCatalog = loadModelCatalog(workspaceCatalogPath, { warnIfMissing: false });\n          if (wsCatalog.models.length > 0) {\n            messages.push(`Workspace override (${workspaceCatalogPath}): ${wsCatalog.models.length} model(s).`);\n            const wsWarnings = validateModelCatalog(wsCatalog.models);\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        } catch (error) {\n          messages.push(`Workspace override (${workspaceCatalogPath}) failed to load: ${error instanceof Error ? error.message : String(error)}`);\n        }\n      }"
+        }
+      ],
+      "passed": 12,
+      "total": 12,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "b2",
+      "usage": {
+        "input_tokens": 125665,
+        "cached_input_tokens": 116328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 821,
+        "reasoning_output_tokens": 90
+      },
+      "tools": [
+        {
+          "search": "Update Model Catalog",
+          "status": 0
+        },
+        {
+          "search": "loadModelCatalog",
+          "status": 0
+        },
+        {
+          "read": "packages\\model-catalog\\src\\loadModelCatalog.ts",
+          "chars": 6980
+        },
+        {
+          "read": "apps\\vscode-extension\\src\\commands\\updateModelCatalogCommand.ts",
+          "chars": 2465
+        },
+        {
+          "read": "packages\\model-catalog\\tests\\loadModelCatalog.test.ts",
+          "chars": 3025
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "import { readFileSync, existsSync } from \"node:fs\";",
+          "new": "import { readFileSync, statSync } from \"node:fs\";"
+        },
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "    const modelsPath = existsSync(resolved) && !resolved.endsWith(\".json\")\n      ? path.join(resolved, \"models.json\")\n      : resolved;\n\n    if (!existsSync(modelsPath)) {\n      if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);\n      return { version: \"1.0\", updatedAt: new Date().toISOString().split(\"T\")[0], models: [] };\n    }\n",
+          "new": "    const modelsPath = !resolved.endsWith(\".json\") && statSync(resolved).isDirectory()\n      ? path.join(resolved, \"models.json\")\n      : resolved;\n"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "      } catch {\n        // not found\n      }\n\n      try {\n        const wsCatalog2",
+          "new": "      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath1}: ${error instanceof Error ? error.message : String(error)}`);\n      }\n\n      try {\n        const wsCatalog2"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n        }\n      } catch {\n        // not found\n      }",
+          "new": "          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n          const wsWarnings = validateModelCatalog(wsCatalog2.models);\n          if (wsWarnings.length > 0) {\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        }\n      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath2}: ${error instanceof Error ? error.message : String(error)}`);\n      }"
+        }
+      ],
+      "passed": 12,
+      "total": 12,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "a3",
+      "usage": {
+        "input_tokens": 200258,
+        "cached_input_tokens": 180959,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1115,
+        "reasoning_output_tokens": 140
+      },
+      "tools": [
+        {
+          "search": "Update Model Catalog",
+          "status": 0
+        },
+        {
+          "search": "ENOENT",
+          "status": 0
+        },
+        {
+          "search": ".codegraph",
+          "status": 1
+        },
+        {
+          "read": "packages\\model-catalog\\src\\loadModelCatalog.ts",
+          "chars": 6980
+        },
+        {
+          "search": "loadModelCatalog(",
+          "status": 0
+        },
+        {
+          "search": "updateModelCatalog",
+          "status": 0
+        },
+        {
+          "read": "apps\\vscode-extension\\src\\commands\\updateModelCatalogCommand.ts",
+          "chars": 2465
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "import { readFileSync, existsSync } from \"node:fs\";",
+          "new": "import { readFileSync } from \"node:fs\";"
+        },
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "  try {\n    const resolved = path.resolve(catalogDirOrFile);\n\n    const modelsPath = existsSync(resolved) && !resolved.endsWith(\".json\")\n      ? path.join(resolved, \"models.json\")\n      : resolved;\n\n    if (!existsSync(modelsPath)) {\n      if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);\n      return { version: \"1.0\", updatedAt: new Date().toISOString().split(\"T\")[0], models: [] };\n    }\n\n    const raw = readFileSync(modelsPath, \"utf-8\");",
+          "new": "  const resolved = path.resolve(catalogDirOrFile);\n  const modelsPath = resolved.endsWith(\".json\") ? resolved : path.join(resolved, \"models.json\");\n  try {\n    const raw = readFileSync(modelsPath, \"utf-8\");"
+        },
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${catalogDirOrFile}`);",
+          "new": "if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "      } catch {\n        // not found\n      }\n\n      try {\n        const wsCatalog2",
+          "new": "      } catch (error) {\n        messages.push(`Failed to load workspace override (${workspaceCatalogPath1}): ${error instanceof Error ? error.message : String(error)}`);\n      }\n\n      try {\n        const wsCatalog2"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n        }\n      } catch {\n        // not found\n      }",
+          "new": "          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n          const wsWarnings = validateModelCatalog(wsCatalog2.models);\n          if (wsWarnings.length > 0) {\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        }\n      } catch (error) {\n        messages.push(`Failed to load workspace override (${workspaceCatalogPath2}): ${error instanceof Error ? error.message : String(error)}`);\n      }"
+        }
+      ],
+      "passed": 12,
+      "total": 12,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    },
+    {
+      "arm": "b3",
+      "usage": {
+        "input_tokens": 125682,
+        "cached_input_tokens": 116337,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 914,
+        "reasoning_output_tokens": 125
+      },
+      "tools": [
+        {
+          "search": "loadModelCatalog",
+          "status": 0
+        },
+        {
+          "search": "Update Model Catalog",
+          "status": 0
+        },
+        {
+          "read": "packages\\model-catalog\\src\\loadModelCatalog.ts",
+          "chars": 6980
+        },
+        {
+          "read": "apps\\vscode-extension\\src\\commands\\updateModelCatalogCommand.ts",
+          "chars": 2465
+        },
+        {
+          "read": "packages\\model-catalog\\tests\\loadModelCatalog.test.ts",
+          "chars": 3025
+        }
+      ],
+      "edits": [
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "import { readFileSync, existsSync } from \"node:fs\";",
+          "new": "import { readFileSync, statSync } from \"node:fs\";"
+        },
+        {
+          "file": "packages/model-catalog/src/loadModelCatalog.ts",
+          "old": "    const modelsPath = existsSync(resolved) && !resolved.endsWith(\".json\")\n      ? path.join(resolved, \"models.json\")\n      : resolved;\n\n    if (!existsSync(modelsPath)) {\n      if (options.warnIfMissing !== false) console.warn(`Catalog file not found: ${modelsPath}`);\n      return { version: \"1.0\", updatedAt: new Date().toISOString().split(\"T\")[0], models: [] };\n    }",
+          "new": "    if (!resolved.endsWith(\".json\")) statSync(resolved);\n    const modelsPath = resolved.endsWith(\".json\")\n      ? resolved\n      : path.join(resolved, \"models.json\");"
+        },
+        {
+          "file": "apps/vscode-extension/src/commands/updateModelCatalogCommand.ts",
+          "old": "      } catch {\n        // not found\n      }\n\n      try {\n        const wsCatalog2 = loadModelCatalog(workspaceCatalogPath2, { warnIfMissing: false });\n        if (wsCatalog2.models.length > 0) {\n          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n        }\n      } catch {\n        // not found\n      }",
+          "new": "      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath1}: ${error instanceof Error ? error.message : String(error)}`);\n      }\n\n      try {\n        const wsCatalog2 = loadModelCatalog(workspaceCatalogPath2, { warnIfMissing: false });\n        if (wsCatalog2.models.length > 0) {\n          messages.push(`Workspace override (.tcalc/models.json): ${wsCatalog2.models.length} model(s).`);\n          const wsWarnings = validateModelCatalog(wsCatalog2.models);\n          if (wsWarnings.length > 0) {\n            wsWarnings.forEach(w => messages.push(`  Workspace warning: ${w}`));\n          }\n        }\n      } catch (error) {\n        messages.push(`Failed to load workspace override ${workspaceCatalogPath2}: ${error instanceof Error ? error.message : String(error)}`);\n      }"
+        }
+      ],
+      "passed": 12,
+      "total": 12,
+      "failed": [],
+      "suiteErrors": [],
+      "typecheck": true
+    }
+  ]
+}

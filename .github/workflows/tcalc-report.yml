@@ -2,7 +2,7 @@ name: TCalc Report
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, Development]
   workflow_dispatch:
 
 concurrency:
@@ -17,6 +17,10 @@ jobs:
     name: Generate TCalc report
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      total: ${{ steps.summary.outputs.total }}
+      goal: ${{ steps.summary.outputs.goal }}
+      tiers: ${{ steps.summary.outputs.tiers }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,18 +87,21 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # IMPORTANT: This step only runs for PRs that originate from the same
-      # repository (trusted PRs). Pull requests from forks run with read-only
-      # tokens and cannot post comments, so we skip this step there. The
-      # reports are still produced and uploaded as artifacts in both cases.
-      - name: Comment PR summary (trusted PRs only)
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+  comment:
+    name: Post TCalc report summary
+    needs: report
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment PR summary
         uses: actions/github-script@v7
         with:
           script: |
-            const total = process.env.REPORT_TOTAL || '${{ steps.summary.outputs.total }}';
-            const goal = process.env.REPORT_GOAL || '${{ steps.summary.outputs.goal }}';
-            const tiers = process.env.REPORT_TIERS || '${{ steps.summary.outputs.tiers }}';
+            const total = process.env.REPORT_TOTAL;
+            const goal = process.env.REPORT_GOAL;
+            const tiers = process.env.REPORT_TIERS;
             const body = [
               '### TCalc report',
               '',
@@ -111,6 +118,6 @@ jobs:
               body,
             });
         env:
-          REPORT_TOTAL: ${{ steps.summary.outputs.total }}
-          REPORT_GOAL: ${{ steps.summary.outputs.goal }}
-          REPORT_TIERS: ${{ steps.summary.outputs.tiers }}
+          REPORT_TOTAL: ${{ needs.report.outputs.total }}
+          REPORT_GOAL: ${{ needs.report.outputs.goal }}
+          REPORT_TIERS: ${{ needs.report.outputs.tiers }}

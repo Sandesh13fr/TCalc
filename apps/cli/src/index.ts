@@ -20,11 +20,20 @@ import { executeInit } from "./commands/init.js";
 const program = new Command();
 
 program
-  .name("wma")
+  .name("tcalc")
   .description("TCalc — local-first workspace analysis and AI agent optimization")
   .version("0.1.4")
-  .option("--debug", "Show stack traces on error");
-
+  .option("--debug", "Show stack traces on error")
+  .addHelpText(
+    "after",
+    `
+Examples:
+  $ tcalc scan ./my-project
+  $ tcalc recommend ./my-project
+  $ tcalc repo-map ./my-project
+  $ tcalc rules ./my-project --target cursor
+`,
+  );
 program
   .command("init [path]")
   .description("Initialize a tailored .workspace-model-advisor.json config file")
@@ -248,11 +257,13 @@ catalogCmd
   .command("validate [path]")
   .description("Validate model catalog JSON")
   .option("--format <format>", "Output format (table|json)", parseTableFormat, "table")
+  .option("--max-age-days <number>", "Maximum catalog age in days", parsePositiveInteger, 90)
   .action(async (target, opts) => {
     try {
       const result = await executeCatalogValidate({
         path: target,
         format: opts.format,
+        maxAgeDays: opts.maxAgeDays,
         debug: program.opts().debug,
       });
       console.log(result.message);

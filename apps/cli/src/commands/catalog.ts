@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { findCatalogInWorkspace } from "../utils/paths.js";
+import { bundledCatalog } from "../utils/loadCatalog.js";
 import { fetchCatalogFeed, loadModelCatalog, validateCatalogFreshness, validateModelCatalog } from "@wma/model-catalog";
 import type { ModelCatalog } from "@wma/core";
 
@@ -5,6 +8,8 @@ export interface CatalogValidateOptions {
   path?: string;
   format?: string;
   debug?: boolean;
+  maxAgeDays?: number;
+  now?: Date;
 }
 
 export async function executeCatalogFetch(url: string): Promise<string> {
@@ -12,7 +17,7 @@ export async function executeCatalogFetch(url: string): Promise<string> {
 }
 
 export async function executeCatalogValidate(options: CatalogValidateOptions): Promise<{ valid: boolean; message: string; exitCode: number }> {
-  const catalogPath = options.path ?? "catalogs/models.json";
+  const catalogPath = options.path ?? findCatalogInWorkspace(process.cwd()).find(existsSync) ?? bundledCatalog;
   const catalog: ModelCatalog = loadModelCatalog(catalogPath);
 
   if (catalog.models.length === 0) {
@@ -26,7 +31,7 @@ export async function executeCatalogValidate(options: CatalogValidateOptions): P
     };
   }
 
-  const errors = [...validateModelCatalog(catalog.models), ...validateCatalogFreshness(catalog)];
+  const errors = [...validateModelCatalog(catalog.models), ...validateCatalogFreshness(catalog, options.maxAgeDays, options.now)];
   if (errors.length > 0) {
     const msg = options.format === "json"
       ? JSON.stringify({ valid: false, catalogPath, modelCount: catalog.models.length, errors }, null, 2)

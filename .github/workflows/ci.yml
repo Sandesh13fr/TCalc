@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, Development]
   pull_request:
     branches: [main, Development]
 
@@ -309,10 +309,30 @@ jobs:
       - name: Check extension metadata
         run: pnpm check:extension-metadata
 
+  standalone-cli:
+    name: Standalone CLI (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: corepack enable
+      - run: corepack prepare pnpm@11.5.2 --activate
+      - run: pnpm --filter @wma/cli... install --frozen-lockfile
+      - run: pnpm package:cli
+      - run: node scripts/smoke-cli-package.mjs
+
   ci-success:
     name: CI Success
     runs-on: ubuntu-latest
-    needs: [build, test, cli-smoke, vsix-package, no-telemetry, extension-metadata]
+    needs: [build, test, cli-smoke, vsix-package, no-telemetry, extension-metadata, standalone-cli]
     if: always()
     steps:
       - name: Verify all required jobs succeeded

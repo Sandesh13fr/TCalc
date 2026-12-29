@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="TCalc measures local workspace tokens and turns them into model recommendations and agent-ready context">
+  <img src="./assets/readme/hero.svg" width="100%" alt="TCalc scans a local workspace and helps create a budgeted map for coding agents">
 </p>
 
 <p align="center">
@@ -12,41 +12,55 @@
 </p>
 
 <p align="center">
-  Scan a codebase once. See where its context goes, which model is enough for the job, and what your coding agent should read first.<br>
+  Give your coding agent a map of the repository before it starts reading files. TCalc scans your workspace and uses your token budget as a target when building the map.<br>
   <strong>Everything runs locally: no telemetry, cloud calls, or source upload.</strong>
 </p>
 
 <p align="center">
+  <a href="#generate-your-first-repo-map">Generate a repo map</a> ·
+  <a href="#repo-map-benchmark">Benchmark</a> ·
   <a href="#start-in-vs-code">Install</a> ·
-  <a href="#see-the-workspace-before-your-agent-does">See it work</a> ·
   <a href="#use-the-cli">CLI</a> ·
   <a href="#connect-your-coding-agent">Coding agents</a>
   &middot; <a href="https://tcalc-one.vercel.app/">Website</a>
 </p>
 
-## See the workspace before your agent does
+## Generate your first repo map
 
-<img src="./docs/assets/screenshots/dashboard.png" width="100%" alt="TCalc dashboard showing workspace token totals, model recommendations, and token-heavy files and folders">
+Install the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=Sandesh13fr.tcalc), open your project, and run **TCalc: Scan Workspace** from the Command Palette. Then run **TCalc: Generate Repo Map**, choose a map type and token budget, and save the generated `repo-map.md`. Give that map to your coding agent as a starting point and let it open the source files needed for the task.
 
-TCalc respects workspace ignore rules, estimates tokens by file, folder, and language, then recommends models against the actual context and your current goal.
+<img src="./docs/assets/screenshots/repo-map.png" width="100%" alt="A TCalc repo map generated within a token budget">
 
-| Compare models against the scan | Generate a budgeted repo map |
-| --- | --- |
-| <img src="./docs/assets/screenshots/model-comparison.png" alt="TCalc model comparison with fit, context, and estimated cost"> | <img src="./docs/assets/screenshots/repo-map.png" alt="A TCalc repo map generated within a token budget"> |
+The map summarizes repository structure and symbols; it does not contain full source file bodies. It helps an agent choose where to look, but it does not replace reading code or running tests. TCalc applies workspace ignore rules and safety exclusions while scanning.
 
-## One scan, three useful decisions
+## Repo map benchmark
 
-| | Decision | TCalc produces |
-| --- | --- | --- |
-| **01** | **What is consuming context?** | Included and excluded files, token-heavy paths, folders, languages, and warnings. |
-| **02** | **Which model is enough?** | Cheapest-sufficient, balanced, and high-confidence options with context fit and estimated cost. |
-| **03** | **What should the agent read?** | Budgeted repo maps, goal-aware agent rules, reports, and ready-to-use MCP configuration. |
+Across nine paired runs on three TCalc bugs, Codex used **13.8% fewer total tokens** with a repo map. All 18 fixes passed their targeted tests and TypeScript checks. The difference came from cached input. Uncached input rose **0.6%**, from 270,451 to 272,122 tokens.
 
-The scanner, recommender, report generator, and integrations share the same local-first core. Model catalogs stay provider-neutral, and recommendations change with the task rather than hard-coding one model as “best.”
+| Bug and raw results | Without map | With map | Change in total tokens |
+| --- | ---: | ---: | ---: |
+| [Team preferences lost during ranking](./docs/research/team-preference-pairs/results.json) | 545,660 | 380,149 | −30.3% |
+| [VS Code hid catalog errors](./docs/research/multi-package-pairs/catalog/results.json) | 587,400 | 466,784 | −20.5% |
+| [MCP and scanner token counts disagreed](./docs/research/multi-package-pairs/tokens/results.json) | 602,179 | 649,216 | +7.8% |
+| **Total** | **1,735,239** | **1,496,149** | **−13.8%** |
+
+Each pair started from the same historical commit with the same task and checkout tools. One run also received a map generated with a 2,000-token budget. Totals include all reported input and output, including the map. These results cover three tasks and measure token usage, not billing.
+
+[Read the methodology and replay the fixes](./docs/research/multi-package-pairs/README.md) or check the totals locally with Python 3.12+.
+
+```bash
+python docs/research/multi-package-pairs/score.py
+```
 
 ## Start in VS Code
 
-Install **TCalc** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Sandesh13fr.tcalc) or [Open VSX](https://open-vsx.org/extension/Sandesh13fr/tcalc), then run:
+Install **TCalc** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Sandesh13fr.tcalc) or [Open VSX](https://open-vsx.org/extension/Sandesh13fr/tcalc). With the `code` command on your PATH, the Marketplace extension also installs in one line:
+
+```bash
+code --install-extension Sandesh13fr.tcalc
+```
+
+Open a workspace, run **TCalc: Scan Workspace**, then **TCalc: Generate Repo Map**. For the broader guided flow, run:
 
 ```text
 Command Palette → TCalc: Quick Start
@@ -62,7 +76,21 @@ See the [VSIX installation guide](./docs/install-vsix.md) for the local package 
 
 ## Use the CLI
 
-Build once, then scan, compare, or generate only the context you need:
+With Node.js 22 or newer, install [tcalc-cli](https://www.npmjs.com/package/tcalc-cli) globally.
+
+```bash
+npm install -g tcalc-cli
+```
+
+From your project directory, generate a map and save it as Markdown.
+
+```bash
+tcalc repo-map . --budget 8000 --output repo-map.md
+```
+
+Omit `--output` to print the map. Run `tcalc --help` to explore scanning, recommendations, reports and MCP commands.
+
+### Build from source
 
 Building from source needs **Node.js 22** and **pnpm 11.5.2**. For the fork, clone, and setup walkthrough, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -70,13 +98,11 @@ Building from source needs **Node.js 22** and **pnpm 11.5.2**. For the fork, clo
 pnpm install
 pnpm build
 
-pnpm cli scan ./my-project
-pnpm cli recommend ./my-project --goal build-mvp
 pnpm cli repo-map ./my-project --budget 8000
-pnpm cli rules ./my-project --target codex --mode repo-map-first
+pnpm cli repo-map ./my-project --budget 8000 --output repo-map.md
 ```
 
-Other commands generate Markdown/JSON reports, validate model catalogs, create MCP configs, and start the local MCP server. Run `pnpm cli --help` for the complete command list.
+See the [CLI release guide](./docs/cli-release.md) to build and test a standalone package.
 
 ### Ignore sources and precedence
 
@@ -111,6 +137,14 @@ Set `privacyMode` in the workspace's `.tcalc.json` or use the corresponding priv
 ```
 
 Workspace scanning, token estimation, repo-map generation, and reports remain local in both modes. Selecting `cloud-ok` only permits cloud-capable models to appear in recommendations; any later provider execution and credentials are controlled by the user's chosen external tool.
+
+## Explore the scan and model recommendations
+
+<img src="./docs/assets/screenshots/dashboard.png" width="100%" alt="TCalc dashboard showing workspace token totals, model recommendations, and token-heavy files and folders">
+
+TCalc also estimates tokens by file, folder, and language. Its model comparison uses the scanned context, selected goal, catalog data, and estimated costs to show options. These are planning estimates, not measured coding-agent token usage or a guarantee that a model will complete a task.
+
+<img src="./docs/assets/screenshots/model-comparison.png" width="100%" alt="TCalc model comparison with fit, context, and estimated cost">
 
 ## Connect your coding agent
 

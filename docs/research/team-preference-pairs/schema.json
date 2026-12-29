@@ -1,0 +1,1 @@
+{"type":"object","properties":{"edits":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"old":{"type":"string"},"new":{"type":"string"}},"required":["file","old","new"],"additionalProperties":false}}},"required":["edits"],"additionalProperties":false}
