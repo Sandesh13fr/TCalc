@@ -4,7 +4,6 @@ Explain the problem, the approach, and any user-visible behavior. Link the issue
 
 ## Contribution prerequisite
 
-- [ ] I starred the [TCalc repository](https://github.com/Sandesh13fr/TCalc) before starting this contribution.
 - [ ] The linked issue is assigned to me, and this is my only open PR (drafts included).
 - [ ] This PR targets the `Development` branch (unless a maintainer explicitly approved another base).
 
