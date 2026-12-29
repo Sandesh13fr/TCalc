@@ -83,7 +83,11 @@ try {
   const model = JSON.parse(readFileSync(bundled)).models.find(
     (m) => m.supportsLocal && m.privacyMode === "local",
   );
-  const catalog = (id) => JSON.stringify({ models: [{ ...model, id }] });
+  const catalog = (id) =>
+    JSON.stringify({
+      updatedAt: new Date().toISOString().slice(0, 10),
+      models: [{ ...model, id }],
+    });
   writeFileSync(bundled, "{");
   const broken = spawnSync(
     process.execPath,
@@ -96,6 +100,14 @@ try {
   writeFileSync(path.join(project, ".tcalc/models.json"), catalog("workspace"));
   writeFileSync(path.join(project, "explicit.json"), catalog("explicit"));
   assert.equal(recommend(), "workspace");
+  const validation = JSON.parse(
+    run("catalog", "validate", "--format", "json", "--max-age-days", "99999"),
+  );
+  assert.equal(
+    validation.catalogPath,
+    path.join(project, ".tcalc/models.json"),
+  );
+  assert.equal(validation.modelCount, 1);
   assert.equal(recommend("--catalog", "explicit.json"), "explicit");
   const config = JSON.parse(run("mcp-config", "--target", "cursor")).mcpServers
     .tcalc;
@@ -109,7 +121,8 @@ try {
       clientInfo: { name: "test", version: "1" },
     },
   };
-  const response = execFileSync(process.execPath, config.args, {
+  const response = execFileSync(config.command, config.args, {
+    env: { ...process.env, ...config.env },
     ...options,
     timeout: 15000,
     input: JSON.stringify(request) + "\n",

@@ -14,7 +14,6 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const stage = mkdtempSync(path.join(tmpdir(), "tcalc-package-"));
 const output = path.resolve(process.argv[2] ?? "dist");
 mkdirSync(output, { recursive: true });
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
@@ -69,6 +68,7 @@ function stagePackage(dir) {
   }
 }
 
+const stage = mkdtempSync(path.join(tmpdir(), "tcalc-package-"));
 try {
   stagePackage("apps/cli");
   mkdirSync(path.join(stage, "catalogs"));
