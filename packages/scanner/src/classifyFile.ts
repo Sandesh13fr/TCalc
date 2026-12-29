@@ -114,8 +114,6 @@ const SECRET_CONTENT_PATTERNS: RegExp[] = [
 ];
 
 function matchesGlob(fileName: string, pattern: string): boolean {
-  // A secret is no less leaked for being named `ID_RSA` rather than `id_rsa`, and
-  // the file systems these scans run on are case-insensitive anyway.
   const name = fileName.toLowerCase();
   const glob = pattern.toLowerCase();
   if (glob.startsWith("*.") && name.endsWith(glob.slice(1))) return true;
@@ -124,12 +122,12 @@ function matchesGlob(fileName: string, pattern: string): boolean {
 
 function isSecretFile(relativePath: string): boolean {
   const normalized = relativePath.replace(/\\/g, "/");
-  const name = path.basename(normalized);
+  const name = path.basename(normalized).toLowerCase();
   if ((name === ".env" || name.startsWith(".env.")) && !ENV_TEMPLATE_NAMES.has(name)) {
     return true;
   }
   for (const suffix of SECRET_RELATIVE_PATH_SUFFIXES) {
-    if (normalized === suffix.slice(1) || normalized.endsWith(suffix)) {
+    if (normalized.toLowerCase() === suffix.slice(1) || normalized.toLowerCase().endsWith(suffix)) {
       return true;
     }
   }

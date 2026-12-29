@@ -217,6 +217,12 @@ describe("classifyFile", () => {
     expect(result.riskFlags).toContain("secret");
   });
 
+  it("keeps mixed-case environment templates available", () => {
+    for (const name of [".ENV.Example", ".Env.SAMPLE", ".ENV.TEMPLATE"]) {
+      expect(classifyFile(name, 100).riskFlags).not.toContain("secret");
+    }
+  });
+
   it("should flag secret file names regardless of case", () => {
     for (const name of ["ID_RSA", "id_Rsa", ".ENV", ".Env.Local", "CERT.PEM", "Credentials.JSON", ".NETRC"]) {
       expect(classifyFile(name, 100).riskFlags, name).toContain("secret");
