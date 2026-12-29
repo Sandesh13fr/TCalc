@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  Give your coding agent a map of the repository before it starts reading files. TCalc scans your workspace and builds a structural repo map within a token budget.<br>
+  Give your coding agent a map of the repository before it starts reading files. TCalc scans your workspace and uses your token budget as a target when building the map.<br>
   <strong>Everything runs locally: no telemetry, cloud calls, or source upload.</strong>
 </p>
 

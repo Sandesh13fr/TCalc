@@ -5,6 +5,10 @@ on:
     branches: [main, Development]
     types: [opened, reopened, ready_for_review, edited, synchronize]
 
+concurrency:
+  group: contribution-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   issues: write
@@ -42,11 +46,18 @@ jobs:
             // Drafts are not exempt: opening PRs as drafts must not bypass the one-open-PR limit.
             assert.equal(isExempt({ draft: true, author_association: 'NONE', user: { type: 'User' } }), false);
 
-            const pull = context.payload.pull_request;
-            if (isExempt(pull)) return;
+            const { owner, repo } = context.repo;
+            const request = { owner, repo, pull_number: context.payload.pull_request.number };
+            const { data: pull } = await github.rest.pulls.get(request);
+            if (pull.state !== 'open' || isExempt(pull)) return;
+            const stillCurrent = async () => {
+              const { data: latest } = await github.rest.pulls.get(request);
+              return latest.state === 'open' && !isExempt(latest) &&
+                latest.body === pull.body && latest.head.sha === pull.head.sha &&
+                latest.base.ref === pull.base.ref;
+            };
 
             const issueNumbers = [...new Set(parseIssueNumbers(pull.body ?? ''))];
-            const { owner, repo } = context.repo;
             const author = pull.user.login.toLowerCase();
             const tooManyIssueReferences = issueNumbers.length > maxIssueReferences;
             const invalidIssues = [];
@@ -72,15 +83,18 @@ jobs:
             if (violations.length === 0) return;
 
             const marker = '<!-- contribution-policy -->';
-            const body = `${marker}\nThis PR was closed by the contribution policy:\n\n${violations.map((item) => `- ${item}`).join('\n')}\n\nPlease resolve the items above, then reopen the PR.`;
+            const body = `${marker}\nContribution policy issues:\n\n${violations.map((item) => `- ${item}`).join('\n')}\n\nPlease resolve the items above, then reopen the PR if closed.`;
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner, repo, issue_number: pull.number, per_page: 100,
             });
-            const previous = comments.find((comment) => comment.body.includes(marker));
+            const previous = comments.find((comment) =>
+              comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker));
+            if (!(await stillCurrent())) return;
             if (previous) {
               await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number: pull.number, body });
             }
+            if (!(await stillCurrent())) return;
             await github.rest.pulls.update({ owner, repo, pull_number: pull.number, state: 'closed' });
             core.setFailed(violations.join(' '));

@@ -61,7 +61,8 @@ def report(task, rows):
     print(task)
     for label, values in zip(["total", "uncached input", "uncached + output", "passing fixes"], zip(*rows)):
         a, b = sum(values[::2]), sum(values[1::2])
-        print(f"  {label:20} {a:10,} -> {b:10,}  {(b/a-1):+.2%}")
+        change = f"{(b / a - 1):+.2%}" if a else "N/A"
+        print(f"  {label:20} {a:10,} -> {b:10,}  {change}")
 
 
 def extract(commit, dest):
