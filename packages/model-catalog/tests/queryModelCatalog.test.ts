@@ -120,6 +120,28 @@ describe("queryModelCatalog", () => {
     expect(result.aggregates.providerCounts["OpenAI"]).toBe(2);
   });
 
+  it("counts local, cloud, and hybrid models by privacy mode", () => {
+    const hybridModel: ModelInfo = {
+      ...mockModels[4],
+      id: "hybrid-model",
+      displayName: "Hybrid Model",
+      supportsLocal: true,
+      privacyMode: "hybrid",
+    };
+    const modelsWithAllPrivacyModes = [mockModels[4], mockModels[0], hybridModel];
+
+    const result = queryModelCatalog(modelsWithAllPrivacyModes);
+
+    expect(result.aggregates.localModelsCount).toBe(1);
+    expect(result.aggregates.cloudModelsCount).toBe(1);
+    expect(result.aggregates.hybridModelsCount).toBe(1);
+    expect(
+      result.aggregates.localModelsCount +
+        result.aggregates.cloudModelsCount +
+        result.aggregates.hybridModelsCount,
+    ).toBe(result.aggregates.totalMatched);
+  });
+
   it("filters by fuzzy search term across id, displayName, and provider", () => {
     const searchResult = queryModelCatalog(mockModels, {
       filter: { searchTerm: "sonnet" },

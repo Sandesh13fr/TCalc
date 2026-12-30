@@ -80,6 +80,7 @@ function computeAggregates(models: ModelInfo[]): CatalogQueryAggregate {
       averageCodingScore: 0,
       localModelsCount: 0,
       cloudModelsCount: 0,
+      hybridModelsCount: 0,
     };
   }
 
@@ -90,6 +91,7 @@ function computeAggregates(models: ModelInfo[]): CatalogQueryAggregate {
   let scoredCount = 0;
   let localCount = 0;
   let cloudCount = 0;
+  let hybridCount = 0;
 
   for (const m of models) {
     providerCounts[m.provider] = (providerCounts[m.provider] ?? 0) + 1;
@@ -101,10 +103,16 @@ function computeAggregates(models: ModelInfo[]): CatalogQueryAggregate {
       scoredCount++;
     }
 
-    if (m.supportsLocal || m.privacyMode === "local") {
-      localCount++;
-    } else {
-      cloudCount++;
+    switch (m.privacyMode) {
+      case "local":
+        localCount++;
+        break;
+      case "cloud":
+        cloudCount++;
+        break;
+      case "hybrid":
+        hybridCount++;
+        break;
     }
   }
 
@@ -116,6 +124,7 @@ function computeAggregates(models: ModelInfo[]): CatalogQueryAggregate {
     averageCodingScore: scoredCount > 0 ? Number((totalCodingScore / scoredCount).toFixed(1)) : 0,
     localModelsCount: localCount,
     cloudModelsCount: cloudCount,
+    hybridModelsCount: hybridCount,
   };
 }
 
