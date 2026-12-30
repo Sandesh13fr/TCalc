@@ -42,6 +42,7 @@ export interface CatalogQueryAggregate {
   averageCodingScore: number;
   localModelsCount: number;
   cloudModelsCount: number;
+  hybridModelsCount: number;
 }
 
 export interface CatalogQueryResult {
